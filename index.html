@@ -155,8 +155,9 @@
       <section id="lexico" class="container section" aria-labelledby="lexico-titulo">
         <div class="section-head">
           <h2 id="lexico-titulo">Base de señas LSA y Curador</h2>
-          <p class="muted">Diccionario dinámico vinculado a segmentos verificados de YouTube (CNSordos, TV Pública, Diputados TV, CAS) y al avatar humanoide 3D. Podés sumar nuevas palabras/expresiones localmente y exportarlas en JSON.</p>
+          <p class="muted">Catálogo comunitario con más de <strong>240 señas</strong> (880+ expresiones en español rioplatense) vinculadas a YouTube (CNSordos, TV Pública, Diputados TV, CAS) y al avatar humanoide 3D. Podés verificar recortes, sumar señas y proponerlas directo a GitHub.</p>
           <div class="lex-io-bar">
+            <button id="btn-propose-github" class="btn btn-primary" type="button">Proponer aportes en GitHub</button>
             <button id="btn-export-lex" class="btn btn-ghost" type="button">Exportar JSON</button>
             <label class="btn btn-ghost" for="input-import-lex">Importar JSON<input id="input-import-lex" type="file" accept="application/json" hidden /></label>
           </div>
@@ -167,15 +168,22 @@
             <div class="curator-filters">
               <input id="lex-search" class="field-input" type="search" placeholder="Buscar palabra, expresión o glosa…" aria-label="Buscar en la base de señas" />
               <select id="lex-category" class="field-input" aria-label="Filtrar por categoría"></select>
+              <select id="lex-status" class="field-input" aria-label="Filtrar por estado">
+                <option value="all">Todos los estados</option>
+                <option value="verified">✓ Verificadas</option>
+                <option value="draft">Por verificar</option>
+                <option value="custom">Mis aportes locales</option>
+              </select>
             </div>
             <p id="lex-stats" class="small muted"></p>
             <div id="lex-list" class="lex-grid"></div>
           </div>
 
           <div class="panel curator-editor">
-            <h3>Agregar seña desde YouTube</h3>
-            <p class="small muted">Asociá una palabra o expresión con el tramo exacto [inicio, fin] de un video embebible de YouTube. Se guarda en tu navegador (IndexedDB) y queda activa al instante.</p>
+            <h3>Agregar o verificar seña</h3>
+            <p class="small muted">Asociá una palabra o expresión con el tramo exacto [inicio, fin] de un video embebible de YouTube. Se guarda en tu navegador (IndexedDB) y queda lista para proponer al repositorio.</p>
             <form id="curator-form" class="curator-form">
+              <input name="id" type="hidden" value="" />
               <label class="field">
                 <span>Palabra o expresiones (separadas por coma)</span>
                 <input name="phrases" class="field-input" required placeholder="ej: buenas noches, buena noche" />
@@ -190,11 +198,21 @@
                   <select name="category" class="field-input">
                     <option value="saludos">Saludos</option>
                     <option value="cortesia">Cortesía</option>
-                    <option value="vida">Vida diaria</option>
-                    <option value="sociedad">Sociedad</option>
-                    <option value="verbos">Verbos</option>
+                    <option value="respuestas">Respuestas</option>
+                    <option value="pronombres">Pronombres</option>
+                    <option value="identidad">Identidad</option>
+                    <option value="familia">Familia</option>
                     <option value="tiempo">Tiempo</option>
+                    <option value="numeros">Números</option>
+                    <option value="verbos">Verbos</option>
+                    <option value="vida">Vida diaria</option>
+                    <option value="cotidiano">Cotidiano</option>
+                    <option value="salud">Salud</option>
                     <option value="emergencia">Emergencia</option>
+                    <option value="emociones">Emociones</option>
+                    <option value="sociedad">Sociedad</option>
+                    <option value="naturaleza">Naturaleza</option>
+                    <option value="colores">Colores</option>
                     <option value="comunidad" selected>Aportes</option>
                   </select>
                 </label>
@@ -226,6 +244,10 @@
               <label class="field">
                 <span>Notas de articulación</span>
                 <input name="notes" class="field-input" placeholder="Posición de manos, movimiento o expresión facial" />
+              </label>
+              <label class="toggle-pill" for="curator-verified">
+                <input id="curator-verified" name="verified" type="checkbox" checked />
+                <span>Marcar recorte como verificado</span>
               </label>
               <div class="curator-form-actions">
                 <button id="curator-preview-btn" class="btn btn-ghost" type="button">Previsualizar segmento</button>

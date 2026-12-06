@@ -99,19 +99,48 @@ describe('translateHybrid (motor léxico + fallback CAS)', () => {
   });
 });
 
-describe('lexiconStore y catálogo semilla', () => {
-  it('todas las entradas semilla tienen glosa, frases y timestamps válidos', () => {
+import { buildGitHubContributionUrl } from '../components/curator.js';
+
+describe('lexiconStore y catálogo semilla (200+ señas)', () => {
+  it('tiene 200+ entradas únicas sin frases duplicadas y con timestamps válidos', () => {
     const lex = getSeedLexicon();
-    expect(lex.length).toBeGreaterThanOrEqual(40);
+    expect(lex.length).toBeGreaterThanOrEqual(200);
+    const ids = new Set();
+    const phrases = new Set();
     for (const item of lex) {
       expect(item.id).toBeTruthy();
+      expect(ids.has(item.id), `ID duplicado: ${item.id}`).toBe(false);
+      ids.add(item.id);
       expect(item.gloss).toBeTruthy();
       expect(item.phrases.length).toBeGreaterThan(0);
+      for (const p of item.phrases) {
+        const np = normalize(p).replace(/\s+/g, ' ').trim();
+        expect(phrases.has(np), `Frase duplicada: ${np}`).toBe(false);
+        phrases.add(np);
+      }
       if (item.youtube) {
         expect(item.youtube.videoId).toMatch(/^[a-zA-Z0-9_-]{11}$/);
         expect(item.youtube.end).toBeGreaterThan(item.youtube.start);
       }
     }
+  });
+
+  it('traduce frases cotidianas argentinas con alta cobertura léxica', () => {
+    const lex = getSeedLexicon();
+    const tokens = translateHybrid('Hola mamá, mañana vamos a tomar mate en la plaza', { lexicon: lex, glossOrder: true });
+    const glosses = tokens.filter((t) => t.type === 'lexical').map((t) => t.gloss);
+    expect(glosses[0]).toBe('MAÑANA');
+    expect(glosses).toContain('HOLA');
+    expect(glosses).toContain('MAMA');
+    expect(glosses).toContain('IR');
+    expect(glosses).toContain('MATE');
+    expect(glosses).toContain('PLAZA');
+  });
+
+  it('genera enlace prellenado de GitHub para aportes comunitarios', () => {
+    const url = buildGitHubContributionUrl([{ id: 'mate-test', gloss: 'MATE', phrases: ['mate'] }]);
+    expect(url).toContain('https://github.com/damianleandro/lsa-traductor/issues/new?');
+    expect(url).toContain('MATE');
   });
 
   it('extrae videoId de URLs de YouTube en varios formatos', () => {

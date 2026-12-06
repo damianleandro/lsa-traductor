@@ -459,8 +459,12 @@ img.is-broken { visibility: hidden; }
 @media (max-width: 920px) { .curator-layout { grid-template-columns: 1fr; } }
 
 .curator-browser, .curator-editor { padding: 1.2rem; display: grid; gap: .9rem; }
-.curator-filters { display: grid; grid-template-columns: 1fr auto; gap: .6rem; }
-@media (max-width: 520px) { .curator-filters { grid-template-columns: 1fr; } }
+.curator-filters { display: grid; grid-template-columns: 1fr auto auto; gap: .55rem; }
+@media (max-width: 680px) { .curator-filters { grid-template-columns: 1fr; } }
+
+.lex-status { font-weight: 700; font-size: .76rem; }
+.lex-status.is-verified { color: hsl(152 60% 30%); }
+.lex-status.is-draft { color: hsl(34 78% 36%); }
 
 .lex-grid {
   display: grid; gap: .75rem;

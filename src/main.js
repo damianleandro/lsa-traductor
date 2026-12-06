@@ -414,10 +414,12 @@ const curator = initCurator({
   listEl: el.lexList,
   searchEl: el.lexSearch,
   categoryEl: el.lexCategory,
+  statusEl: $('#lex-status'),
   statsEl: el.lexStats,
   formEl: el.curatorForm,
   previewEl: el.curatorPreview,
   exportBtn: el.exportLex,
+  proposeBtn: $('#btn-propose-github'),
   importInput: el.importLex,
   getLexicon: () => state.lexicon,
   onLexiconChanged: async () => {

@@ -161,10 +161,14 @@ export function validateEntry(raw) {
     avatar: {
       preset: String(raw?.avatar?.preset ?? raw?.preset ?? 'sign_rotate'),
       face: String(raw?.avatar?.face ?? raw?.face ?? 'neutral'),
-      duration: Number(raw?.avatar?.duration ?? 1.5),
-      poseFrames: Array.isArray(raw?.avatar?.poseFrames) ? raw.avatar.poseFrames : undefined,
+      duration: Number(raw?.avatar?.duration ?? raw?.duration ?? 1.5),
+      poseFrames: Array.isArray(raw?.avatar?.poseFrames)
+        ? raw.avatar.poseFrames
+        : (Array.isArray(raw?.poseFrames) ? raw.poseFrames : undefined),
     },
     verified: Boolean(raw?.verified),
+    status: raw?.verified ? 'verified' : 'draft',
+    teacherName: raw?.teacherName ? String(raw.teacherName).trim() : undefined,
     custom: true,
     notes: String(raw?.notes ?? '').trim(),
   };

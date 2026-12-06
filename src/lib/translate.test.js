@@ -202,3 +202,76 @@ describe('dataset de videos y traducción simultánea LSA', () => {
     expect(ds.cues[0].glosses).toContain('BUEN-DIA');
   });
 });
+
+import {
+  extractFingerCurls,
+  normalizeLandmarks,
+  retargetPoseFrame,
+  interpolatePoseFrames,
+  summarizeCaptureQuality,
+} from './poseRetarget.js';
+
+describe('poseRetarget (cámara docente → humanoide 3D)', () => {
+  it('normaliza landmarks respecto al centro y ancho de hombros y extrae flexión de dedos', () => {
+    const poseLm = Array.from({ length: 17 }, () => ({ x: 0.5, y: 0.5, z: 0 }));
+    poseLm[0] = { x: 0.5, y: 0.25, z: -0.1 };  // nariz
+    poseLm[11] = { x: 0.65, y: 0.5, z: 0 };    // hombro izq
+    poseLm[12] = { x: 0.35, y: 0.5, z: 0 };    // hombro der
+    poseLm[14] = { x: 0.28, y: 0.72, z: -0.1 }; // codo der
+    poseLm[16] = { x: 0.32, y: 0.42, z: -0.2 }; // muñeca der
+
+    const openHand = Array.from({ length: 21 }, (_, i) => ({ x: 0.3, y: 0.5 - i * 0.01, z: 0 }));
+    openHand[0] = { x: 0.3, y: 0.5, z: 0 };
+    openHand[4] = { x: 0.2, y: 0.42, z: 0 };
+    openHand[5] = { x: 0.28, y: 0.42, z: 0 };
+    openHand[8] = { x: 0.28, y: 0.32, z: 0 };
+    openHand[9] = { x: 0.3, y: 0.41, z: 0 };
+    openHand[12] = { x: 0.3, y: 0.3, z: 0 };
+    openHand[13] = { x: 0.32, y: 0.42, z: 0 };
+    openHand[16] = { x: 0.32, y: 0.32, z: 0 };
+    openHand[17] = { x: 0.35, y: 0.43, z: 0 };
+    openHand[20] = { x: 0.35, y: 0.35, z: 0 };
+
+    const curls = extractFingerCurls(openHand);
+    expect(curls).toHaveLength(5);
+    expect(curls[1]).toBeLessThan(0.5); // índice extendido
+
+    const frame = normalizeLandmarks(poseLm, openHand, null);
+    expect(frame.rs[0]).toBeCloseTo(-0.5, 2);
+    expect(frame.ls[0]).toBeCloseTo(0.5, 2);
+    expect(frame.rFingers).toHaveLength(5);
+
+    const retargeted = retargetPoseFrame(frame);
+    expect(retargeted.rShoulder).toHaveLength(3);
+    expect(retargeted.rElbow).toHaveLength(3);
+    expect(retargeted.rFingers).toHaveLength(5);
+  });
+
+  it('interpola cuadros suavemente y evalúa calidad de captura', () => {
+    const f0 = { rs: [-0.5, 0, 0], re: [-0.6, 0.5, 0], rw: [-0.4, 0.2, -0.2], ls: [0.5, 0, 0], le: [0.6, 0.5, 0], lw: [0.4, 0.2, -0.2], rFingers: [0.1, 0.1, 0.1, 0.1, 0.1] };
+    const f1 = { rs: [-0.5, 0, 0], re: [-0.6, 0.3, -0.1], rw: [-0.3, -0.2, -0.3], ls: [0.5, 0, 0], le: [0.6, 0.5, 0], lw: [0.4, 0.2, -0.2], rFingers: [0.8, 1.2, 1.2, 1.2, 1.2] };
+    const mid = interpolatePoseFrames([f0, f1], 0.5);
+    expect(mid.rFingers[1]).toBeGreaterThan(0.5);
+    expect(mid.rFingers[1]).toBeLessThan(0.8);
+
+    const shortQ = summarizeCaptureQuality([f0, f1]);
+    expect(shortQ.ok).toBe(false);
+
+    const goodQ = summarizeCaptureQuality(Array.from({ length: 15 }, (_, i) => (i % 2 === 0 ? f0 : f1)));
+    expect(goodQ.ok).toBe(true);
+    expect(goodQ.handRatio).toBe(100);
+  });
+
+  it('persiste poseFrames y teacherName en entradas enseñadas con cámara', () => {
+    const entry = validateEntry({
+      phrases: 'hola cordoba',
+      teacherName: 'Sofía',
+      region: 'AR-Córdoba',
+      poseFrames: [{ rw: [-0.3, -0.1, -0.2] }],
+      verified: true,
+    });
+    expect(entry.teacherName).toBe('Sofía');
+    expect(entry.avatar.poseFrames).toHaveLength(1);
+    expect(entry.verified).toBe(true);
+  });
+});

@@ -6,7 +6,9 @@
  *  - Señas léxicas dinámicas con coarticulación suave (interpolación amortiguada)
  *  - Configuraciones de mano del alfabeto dactilológico (fallback)
  *  - Reproducción de secuencias .pose.json extraídas con scripts/extract_poses.py
+ *  - Espejo en vivo desde cámara para entrenamiento guiado por personas sordas
  */
+import { interpolatePoseFrames, retargetPoseFrame } from '../lib/poseRetarget.js';
 
 const HANDSHAPES = {
   open:   [0.12, 0.08, 0.08, 0.08, 0.08],
@@ -667,6 +669,7 @@ export class HumanoidAvatar {
   }
 
   playStep(item) {
+    this.liveFrame = null;
     this.clipElapsed = 0;
     if (!item || item.type === 'pause' || item.type === 'raw') {
       this.activeClip = null;
@@ -690,15 +693,32 @@ export class HumanoidAvatar {
     }
   }
 
+  /** Permite que el humanoide imite en tiempo real un frame capturado por la cámara del docente. */
+  previewLiveFrame(frame) {
+    this.activeClip = null;
+    this.liveFrame = frame ?? null;
+  }
+
+  /** Reproduce directamente una secuencia de frames capturados (para verificación del docente). */
+  playPoseFrames(frames, duration = 1.8) {
+    this.liveFrame = null;
+    this.clipElapsed = 0;
+    if (!Array.isArray(frames) || !frames.length) {
+      this.activeClip = null;
+      return;
+    }
+    this.activeClip = { kind: 'frames', frames, duration: Math.max(0.5, duration) };
+  }
+
   #applyPose(pose, dt) {
-    const k = Math.min(1, dt * 11);
+    const k = Math.min(1, dt * 13);
     const { headPivot, brows, mouth, rightArm, leftArm } = this.rig;
 
     headPivot.rotation.x = lerp(headPivot.rotation.x, pose.head[0], k);
     headPivot.rotation.y = lerp(headPivot.rotation.y, pose.head[1], k);
     headPivot.rotation.z = lerp(headPivot.rotation.z, pose.head[2], k);
 
-    const applyArm = (arm, sh, el, wr, handKey) => {
+    const applyArm = (arm, sh, el, wr, handKey, fingerCurls) => {
       arm.shoulder.rotation.x = lerp(arm.shoulder.rotation.x, sh[0], k);
       arm.shoulder.rotation.y = lerp(arm.shoulder.rotation.y, sh[1], k);
       arm.shoulder.rotation.z = lerp(arm.shoulder.rotation.z, sh[2], k);
@@ -709,7 +729,7 @@ export class HumanoidAvatar {
       arm.wrist.rotation.y = lerp(arm.wrist.rotation.y, wr[1], k);
       arm.wrist.rotation.z = lerp(arm.wrist.rotation.z, wr[2], k);
 
-      const curls = HANDSHAPES[handKey] ?? HANDSHAPES.open;
+      const curls = Array.isArray(fingerCurls) ? fingerCurls : (HANDSHAPES[handKey] ?? HANDSHAPES.open);
       arm.fingers.forEach((f, idx) => {
         const c = curls[idx] ?? 0.1;
         f.base.rotation.x = lerp(f.base.rotation.x, -c * 0.72, k);
@@ -717,8 +737,8 @@ export class HumanoidAvatar {
       });
     };
 
-    applyArm(rightArm, pose.rShoulder, pose.rElbow, pose.rWrist, pose.rHand);
-    applyArm(leftArm, pose.lShoulder, pose.lElbow, pose.lWrist, pose.lHand);
+    applyArm(rightArm, pose.rShoulder, pose.rElbow, pose.rWrist, pose.rHand, pose.rFingers);
+    applyArm(leftArm, pose.lShoulder, pose.lElbow, pose.lWrist, pose.lHand, pose.lFingers);
 
     // Expresiones faciales (cejas + boca)
     const browY = pose.face === 'question' ? 0.222 : pose.face === 'smile' ? 0.211 : 0.205;
@@ -737,10 +757,12 @@ export class HumanoidAvatar {
       last = now;
 
       let pose = REST_POSE;
-      if (this.activeClip) {
+      if (this.liveFrame) {
+        pose = retargetPoseFrame(this.liveFrame);
+      } else if (this.activeClip) {
         this.clipElapsed += dt * this.speed;
         const t = Math.min(1, this.clipElapsed / Math.max(0.3, this.activeClip.duration));
-        if (this.activeClip.kind === 'frames') pose = evalPoseFrames(this.activeClip.frames, t);
+        if (this.activeClip.kind === 'frames') pose = interpolatePoseFrames(this.activeClip.frames, t);
         else if (this.activeClip.kind === 'letter') pose = evalLetterPose(this.activeClip.key, t);
         else pose = evalPreset(this.activeClip.preset, t);
       } else {

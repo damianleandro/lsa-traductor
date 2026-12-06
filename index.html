@@ -31,6 +31,7 @@
         </a>
         <nav class="site-nav" aria-label="Secciones">
           <a href="#traductor">Traductor</a>
+          <a href="#ensenar">Enseñar (Bot)</a>
           <a href="#lexico">Base de señas</a>
           <a href="#alfabeto">Alfabeto</a>
           <a href="#contexto">LSA en contexto</a>
@@ -148,6 +149,103 @@
             <span class="muted small">Tocá cualquier tarjeta para reproducirla en grande</span>
           </div>
           <div id="strip" class="strip" aria-live="polite" aria-label="Secuencia de señas"></div>
+        </div>
+      </section>
+
+      <!-- ===================== ENSEÑAR AL HUMANOIDE (BOT ENTRENADOR) ===================== -->
+      <section id="ensenar" class="container section" aria-labelledby="ensenar-titulo">
+        <div class="section-head">
+          <h2 id="ensenar-titulo">Enseñar al humanoide · Bot Entrenador LSA</h2>
+          <p class="muted">Espacio diseñado para que una <strong>persona sorda</strong> eduque directamente al humanoide 3D usando la cámara del dispositivo y construya su <strong>propio traductor personalizado</strong>. Solo se guardan poses 3D anónimas (nunca tu video ni tu rostro).</p>
+          <div class="lex-io-bar">
+            <button id="btn-export-my-translator" class="btn btn-primary" type="button">Exportar mi traductor</button>
+            <button id="btn-propose-my-signs" class="btn btn-ghost" type="button">Proponer mis señas en GitHub</button>
+          </div>
+        </div>
+
+        <form id="teacher-profile-form" class="panel teacher-profile">
+          <label class="field">
+            <span>Nombre del profesor/a</span>
+            <input name="teacherName" class="field-input" placeholder="ej: Sofía" />
+          </label>
+          <label class="field">
+            <span>Variante regional</span>
+            <input name="region" class="field-input" placeholder="ej: AR-Córdoba, AR-AMBA" />
+          </label>
+          <label class="field">
+            <span>Nombre de tu traductor</span>
+            <input name="translatorTitle" class="field-input" placeholder="ej: Traductor LSA de Sofía" />
+          </label>
+          <p id="teacher-stats" class="small muted teacher-stats"></p>
+        </form>
+
+        <div class="teacher-layout">
+          <div class="panel teacher-chat-panel">
+            <h3>Diálogo con el Bot Entrenador</h3>
+            <div id="bot-chat" class="bot-chat" aria-live="polite"></div>
+            <div id="bot-quick-replies" class="bot-quick-replies">
+              <button type="button" class="chip" data-bot-cmd="Sugerir palabra">Sugerir palabra</button>
+              <button type="button" class="chip" data-bot-cmd="Enseñar buen día">Enseñar «buen día»</button>
+              <button type="button" class="chip" data-bot-cmd="¿Cómo funciona?">¿Cómo funciona?</button>
+              <button type="button" class="chip" data-bot-cmd="Exportar mi traductor">Exportar traductor</button>
+            </div>
+            <form id="bot-chat-form" class="bot-chat-form">
+              <input id="bot-chat-input" class="field-input" type="text" placeholder="Decile al bot qué palabra querés enseñar… ej: Quiero enseñar mate" aria-label="Mensaje para el Bot Entrenador" />
+              <button class="btn btn-primary" type="submit">Enviar</button>
+            </form>
+          </div>
+
+          <div class="panel teacher-studio-panel">
+            <div class="studio-fields">
+              <label class="field">
+                <span>Palabra o expresión a enseñar</span>
+                <input id="teach-word" class="field-input" placeholder="ej: buenos días" />
+              </label>
+              <label class="field">
+                <span>Sinónimos (opcional, separados por coma)</span>
+                <input id="teach-synonyms" class="field-input" placeholder="ej: buen día" />
+              </label>
+              <label class="field">
+                <span>Expresión facial</span>
+                <select id="teach-face" class="field-input">
+                  <option value="neutral">Neutral</option>
+                  <option value="smile">Sonrisa / amable</option>
+                  <option value="question">Pregunta (cejas levantadas)</option>
+                  <option value="polite">Suave / cortesía</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Notas del docente</span>
+                <input id="teach-notes" class="field-input" placeholder="Variante local o detalle de movimiento" />
+              </label>
+            </div>
+
+            <div class="studio-split">
+              <div class="studio-cam-box">
+                <video id="teach-video" class="studio-video" playsinline muted></video>
+                <canvas id="teach-canvas" class="studio-canvas"></canvas>
+                <span id="teach-countdown" class="studio-countdown" hidden>3</span>
+                <span class="studio-box-label">Tu cámara (tracking local)</span>
+              </div>
+              <div class="studio-avatar-box">
+                <div id="teach-avatar" class="studio-avatar"></div>
+                <span class="studio-box-label">Humanoide 3D (Beta) · Alumno</span>
+              </div>
+            </div>
+
+            <p id="teach-cam-status" class="small muted" role="status">Activá tu cámara para comenzar a capturar señas reales.</p>
+
+            <div class="studio-controls">
+              <button id="btn-cam-toggle" class="btn btn-ghost" type="button">Activar cámara</button>
+              <label class="toggle-pill" for="teach-mirror">
+                <input id="teach-mirror" type="checkbox" checked />
+                <span>Espejo en vivo</span>
+              </label>
+              <button id="btn-cam-record" class="btn btn-primary" type="button" disabled>Grabar seña (3 s)</button>
+              <button id="btn-cam-replay" class="btn btn-ghost" type="button" disabled>Repetir en humanoide</button>
+              <button id="btn-cam-approve" class="btn btn-success" type="button" disabled>✓ Aprobar y guardar</button>
+            </div>
+          </div>
         </div>
       </section>
 

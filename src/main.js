@@ -8,6 +8,7 @@ import { YouTubeSegmentPlayer } from './components/ytPlayer.js';
 import { HumanoidAvatar } from './components/avatar.js';
 import { initCurator } from './components/curator.js';
 import { VideoLsaPlayer } from './components/videoLsaPlayer.js';
+import { initTeacherBot } from './components/teacherBot.js';
 import { renderStrip, renderAlphabet, renderVideos, fillDialog, signTags, escapeHtml } from './components/views.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -441,6 +442,38 @@ const curator = initCurator({
   onToast: toast,
 });
 
+const teacherBot = initTeacherBot({
+  chatEl: $('#bot-chat'),
+  chatFormEl: $('#bot-chat-form'),
+  chatInputEl: $('#bot-chat-input'),
+  quickRepliesEl: $('#bot-quick-replies'),
+  profileFormEl: $('#teacher-profile-form'),
+  wordInputEl: $('#teach-word'),
+  synonymsInputEl: $('#teach-synonyms'),
+  faceSelectEl: $('#teach-face'),
+  notesInputEl: $('#teach-notes'),
+  videoEl: $('#teach-video'),
+  canvasEl: $('#teach-canvas'),
+  camStatusEl: $('#teach-cam-status'),
+  avatarMountEl: $('#teach-avatar'),
+  btnCamToggle: $('#btn-cam-toggle'),
+  btnRecord: $('#btn-cam-record'),
+  btnReplay: $('#btn-cam-replay'),
+  btnApprove: $('#btn-cam-approve'),
+  btnExportMy: $('#btn-export-my-translator'),
+  btnProposeMy: $('#btn-propose-my-signs'),
+  mirrorToggleEl: $('#teach-mirror'),
+  countdownEl: $('#teach-countdown'),
+  statsEl: $('#teacher-stats'),
+  getLexicon: () => state.lexicon,
+  onLexiconChanged: async () => {
+    state.lexicon = await loadLexicon();
+    curator.refresh();
+    update({ follow: false });
+  },
+  onToast: toast,
+});
+
 /* ---------------- Inicio ---------------- */
 const preload = () => Object.values(SIGNS).forEach((s) => { const i = new Image(); i.src = s.img; });
 ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(preload);
@@ -462,6 +495,7 @@ setSpeed();
 loadLexicon().then((lex) => {
   state.lexicon = lex;
   curator.refresh();
+  teacherBot.refresh();
   update({ follow: false });
   if (state.seq.length) player.goTo(0);
 });

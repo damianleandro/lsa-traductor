@@ -27,10 +27,11 @@
             <circle cx="20" cy="20" r="14.5" fill="var(--sky-200)" />
             <path d="M15 29v-9.5a1.6 1.6 0 0 1 3.2 0V18V11.6a1.6 1.6 0 0 1 3.2 0V18v-5a1.6 1.6 0 0 1 3.2 0v6.5l.8-1.4a1.6 1.6 0 0 1 2.8 1.6L25 26a5 5 0 0 1-4.4 3H15z" fill="#fff" stroke="var(--ink-900)" stroke-width="1.3" stroke-linejoin="round" />
           </svg>
-          <span class="brand-text">Dactilo<span class="brand-sub">Alfabeto Manual Argentino</span></span>
+          <span class="brand-text">Dactilo<span class="brand-sub">Traductor LSA · Beta</span></span>
         </a>
         <nav class="site-nav" aria-label="Secciones">
           <a href="#traductor">Traductor</a>
+          <a href="#lexico">Base de señas</a>
           <a href="#alfabeto">Alfabeto</a>
           <a href="#contexto">LSA en contexto</a>
           <a href="#acerca">Acerca</a>
@@ -40,8 +41,8 @@
 
     <main>
       <section class="intro container" aria-labelledby="titulo">
-        <h1 id="titulo">Escribí, y miralo deletreado en <em>señas</em>.</h1>
-        <p class="lede">Cada letra que tipeás o dictás aparece al instante con su seña del <strong>Alfabeto Manual Argentino</strong> oficial (CAS&nbsp;·&nbsp;2022).</p>
+        <h1 id="titulo">Traductor dinámico en <em>Lengua de Señas</em>.</h1>
+        <p class="lede">Escribí o dictá en español: combinamos <strong>señas léxicas reales desde YouTube</strong>, un <strong>avatar humanoide 3D</strong> y deletreo automático en el <strong>Alfabeto Manual Argentino</strong> (CAS&nbsp;·&nbsp;2022).</p>
       </section>
 
       <!-- ===================== TRADUCTOR ===================== -->
@@ -51,7 +52,7 @@
             <label for="input-text" class="panel-title">Texto</label>
             <span id="char-count" class="muted small" aria-live="polite">0 señas</span>
           </div>
-          <textarea id="input-text" class="input-text" rows="5" spellcheck="false" autocomplete="off" placeholder="Escribí acá… por ejemplo: Hola, ¿cómo estás?"></textarea>
+          <textarea id="input-text" class="input-text" rows="5" spellcheck="false" autocomplete="off" placeholder="Escribí acá… por ejemplo: Hola, buenos días Argentina. Me llamo Valentina"></textarea>
 
           <div class="toolbar">
             <button id="btn-mic" class="btn btn-mic" type="button" aria-pressed="false">
@@ -66,6 +67,10 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
               <span class="btn-label">Copiar enlace</span>
             </button>
+            <label class="toggle-pill" for="gloss-order" title="Reordena marcadores temporales al inicio y omite conectores sin seña léxica">
+              <input id="gloss-order" type="checkbox" />
+              <span>Glosa LSA</span>
+            </label>
             <fieldset class="segmented" aria-label="Variante de la letra V">
               <legend class="sr-only">Variante de la letra V</legend>
               <span class="segmented-label" aria-hidden="true">V</span>
@@ -77,17 +82,28 @@
           <div class="examples" aria-label="Ejemplos">
             <span class="muted small">Probá:</span>
             <button class="chip" type="button" data-example="Hola, ¿cómo estás?">Hola, ¿cómo estás?</button>
-            <button class="chip" type="button" data-example="Buenos días Argentina">Buenos días Argentina</button>
-            <button class="chip" type="button" data-example="Ñandú y chocolate">Ñandú y chocolate</button>
-            <button class="chip" type="button" data-example="Me llamo Valentina">Me llamo Valentina</button>
+            <button class="chip" type="button" data-example="Buenos días Argentina, muchas gracias">Buenos días Argentina, muchas gracias</button>
+            <button class="chip" type="button" data-example="Hoy quiero aprender lengua de señas">Hoy quiero aprender lengua de señas</button>
+            <button class="chip" type="button" data-example="Me llamo Valentina y vivo en Argentina">Me llamo Valentina y vivo en Argentina</button>
           </div>
           <p id="mic-status" class="mic-status small" role="status" hidden></p>
         </div>
 
         <div class="panel panel-stage" aria-label="Seña actual">
+          <div class="stage-mode-bar">
+            <fieldset class="segmented mode-segmented" aria-label="Modo de visualización">
+              <legend class="sr-only">Modo de visualización</legend>
+              <input type="radio" name="stage-mode" id="mode-youtube" value="youtube" checked /><label for="mode-youtube">YouTube (Beta)</label>
+              <input type="radio" name="stage-mode" id="mode-avatar" value="avatar" /><label for="mode-avatar">Avatar 3D</label>
+              <input type="radio" name="stage-mode" id="mode-fingerspell" value="fingerspell" /><label for="mode-fingerspell">Deletreo CAS</label>
+            </fieldset>
+          </div>
+
           <div class="stage" id="stage">
             <div class="stage-card" id="stage-card" data-state="empty">
               <img id="stage-img" class="stage-img" alt="" width="360" height="360" />
+              <div class="stage-yt" id="stage-yt" aria-label="Clip de YouTube en LSA"></div>
+              <div class="stage-avatar" id="stage-avatar" aria-label="Avatar humanoide 3D en LSA"></div>
               <div class="stage-raw" id="stage-raw" aria-hidden="true"></div>
               <div class="stage-empty" id="stage-empty">
                 <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 54V34a3 3 0 0 1 6 0v-4V16a3 3 0 0 1 6 0v14-10a3 3 0 0 1 6 0v14l1.6-2.8a3 3 0 0 1 5.2 3L44 46a10 10 0 0 1-8.7 8H24z"/></svg>
@@ -106,12 +122,15 @@
             <button id="btn-prev" class="icon-btn" type="button" aria-label="Seña anterior">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
             </button>
-            <button id="btn-play" class="icon-btn icon-btn-primary" type="button" aria-label="Reproducir deletreo">
+            <button id="btn-play" class="icon-btn icon-btn-primary" type="button" aria-label="Reproducir secuencia">
               <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
               <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM13 5h3v14h-3z"/></svg>
             </button>
             <button id="btn-next" class="icon-btn" type="button" aria-label="Seña siguiente">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+            <button id="btn-loop" class="icon-btn" type="button" aria-pressed="false" aria-label="Repetir seña actual" title="Repetir seña actual en bucle">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
             </button>
             <label class="speed" for="speed">
               <span class="small muted">Velocidad</span>
@@ -125,10 +144,98 @@
 
         <div class="panel panel-strip">
           <div class="panel-head">
-            <h2 class="panel-title">Deletreo completo</h2>
-            <span class="muted small">Tocá una seña para verla en grande</span>
+            <h2 class="panel-title">Secuencia de señas y glosas</h2>
+            <span class="muted small">Tocá cualquier tarjeta para reproducirla en grande</span>
           </div>
           <div id="strip" class="strip" aria-live="polite" aria-label="Secuencia de señas"></div>
+        </div>
+      </section>
+
+      <!-- ===================== BASE DE SEÑAS Y CURADOR ===================== -->
+      <section id="lexico" class="container section" aria-labelledby="lexico-titulo">
+        <div class="section-head">
+          <h2 id="lexico-titulo">Base de señas LSA y Curador</h2>
+          <p class="muted">Diccionario dinámico vinculado a segmentos verificados de YouTube (CNSordos, TV Pública, Diputados TV, CAS) y al avatar humanoide 3D. Podés sumar nuevas palabras/expresiones localmente y exportarlas en JSON.</p>
+          <div class="lex-io-bar">
+            <button id="btn-export-lex" class="btn btn-ghost" type="button">Exportar JSON</button>
+            <label class="btn btn-ghost" for="input-import-lex">Importar JSON<input id="input-import-lex" type="file" accept="application/json" hidden /></label>
+          </div>
+        </div>
+
+        <div class="curator-layout">
+          <div class="panel curator-browser">
+            <div class="curator-filters">
+              <input id="lex-search" class="field-input" type="search" placeholder="Buscar palabra, expresión o glosa…" aria-label="Buscar en la base de señas" />
+              <select id="lex-category" class="field-input" aria-label="Filtrar por categoría"></select>
+            </div>
+            <p id="lex-stats" class="small muted"></p>
+            <div id="lex-list" class="lex-grid"></div>
+          </div>
+
+          <div class="panel curator-editor">
+            <h3>Agregar seña desde YouTube</h3>
+            <p class="small muted">Asociá una palabra o expresión con el tramo exacto [inicio, fin] de un video embebible de YouTube. Se guarda en tu navegador (IndexedDB) y queda activa al instante.</p>
+            <form id="curator-form" class="curator-form">
+              <label class="field">
+                <span>Palabra o expresiones (separadas por coma)</span>
+                <input name="phrases" class="field-input" required placeholder="ej: buenas noches, buena noche" />
+              </label>
+              <div class="field-row">
+                <label class="field">
+                  <span>Glosa LSA</span>
+                  <input name="gloss" class="field-input" placeholder="ej: BUENA-NOCHE" />
+                </label>
+                <label class="field">
+                  <span>Categoría</span>
+                  <select name="category" class="field-input">
+                    <option value="saludos">Saludos</option>
+                    <option value="cortesia">Cortesía</option>
+                    <option value="vida">Vida diaria</option>
+                    <option value="sociedad">Sociedad</option>
+                    <option value="verbos">Verbos</option>
+                    <option value="tiempo">Tiempo</option>
+                    <option value="emergencia">Emergencia</option>
+                    <option value="comunidad" selected>Aportes</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field">
+                <span>URL o ID de YouTube</span>
+                <input name="videoUrl" class="field-input" placeholder="https://www.youtube.com/watch?v=..." />
+              </label>
+              <div class="field-row">
+                <label class="field">
+                  <span>Inicio (seg)</span>
+                  <input name="start" class="field-input" type="number" step="0.1" min="0" value="0" />
+                </label>
+                <label class="field">
+                  <span>Fin (seg)</span>
+                  <input name="end" class="field-input" type="number" step="0.1" min="0.5" value="2.5" />
+                </label>
+              </div>
+              <div class="field-row">
+                <label class="field">
+                  <span>Canal / Fuente</span>
+                  <input name="channel" class="field-input" placeholder="ej: CNSordos Argentina" />
+                </label>
+                <label class="field">
+                  <span>Gesto del Avatar 3D</span>
+                  <select name="preset" class="field-input"></select>
+                </label>
+              </div>
+              <label class="field">
+                <span>Notas de articulación</span>
+                <input name="notes" class="field-input" placeholder="Posición de manos, movimiento o expresión facial" />
+              </label>
+              <div class="curator-form-actions">
+                <button id="curator-preview-btn" class="btn btn-ghost" type="button">Previsualizar segmento</button>
+                <button class="btn btn-primary" type="submit">Guardar en base local</button>
+              </div>
+            </form>
+            <div id="curator-preview" class="curator-preview">
+              <p class="small muted">Pegá una URL o ID de YouTube y tocá «Previsualizar segmento» para verificar el recorte.</p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -149,7 +256,7 @@
       <section id="contexto" class="container section" aria-labelledby="contexto-titulo">
         <div class="section-head">
           <h2 id="contexto-titulo">LSA en contexto</h2>
-          <p class="muted">Transmisiones de la TV abierta y noticieros con intérprete de Lengua de Señas Argentina. El deletreo es solo una parte de la lengua: acá podés ver cómo se usa en la práctica.</p>
+          <p class="muted">Transmisiones de la TV abierta y noticieros con intérprete de Lengua de Señas Argentina que alimentan las referencias embebidas de la beta.</p>
         </div>
         <div id="video-grid" class="video-grid"></div>
       </section>
@@ -159,16 +266,16 @@
         <h2 id="acerca-titulo">Acerca de esta herramienta</h2>
         <div class="about-cols">
           <div>
-            <h3>Qué hace</h3>
-            <p>Convierte texto en español a la secuencia de señas del alfabeto manual (dactilológico). Las tildes no cambian la seña, la <strong>Ñ</strong> tiene seña propia, y el dígrafo <strong>CH</strong> usa la seña específica de la lámina. <strong>LL</strong> y <strong>RR</strong> se deletrean con letras dobles. Los números y signos se muestran como texto.</p>
+            <h3>Traducción híbrida (Beta)</h3>
+            <p>Reconoce primero expresiones y palabras de la <strong>base de señas LSA</strong> para reproducirlas mediante clips oficiales embebidos de YouTube o en el <strong>avatar humanoide 3D</strong>, y cae automáticamente al deletreo dactilológico (CAS) para nombres propios y palabras aún no catalogadas.</p>
           </div>
           <div>
-            <h3>Qué no hace</h3>
-            <p>Deletrear no es traducir a la <strong>Lengua de Señas Argentina</strong>: la LSA es una lengua completa, con gramática y vocabulario propios. Las personas sordas usan el deletreo sobre todo para nombres propios y palabras sin seña. Para comunicarte de verdad, aprendé LSA con la comunidad sorda.</p>
+            <h3>Avatar 3D y poses anónimas</h3>
+            <p>El proyecto incluye un pipeline offline (<code>scripts/extract_poses.py</code> con MediaPipe) que extrae únicamente <strong>coordenadas geométricas 3D normalizadas</strong> (sin almacenar video ni rostros de intérpretes), compatible con datasets académicos argentinos como <strong>LSA64</strong> y <strong>LSA-T</strong>.</p>
           </div>
           <div>
-            <h3>Fuente</h3>
-            <p>Ilustraciones: <a href="https://cas.org.ar/alfabeto-manual-argentino/" target="_blank" rel="noopener">Alfabeto Manual Argentino</a>, Departamento de LSA de la <strong>Confederación Argentina de Sordos (CAS)</strong>, 2022, proyecto Señario. Se reproducen con fines educativos y con atribución.</p>
+            <h3>Fuentes y cumplimiento</h3>
+            <p>Ilustraciones dactilológicas: <a href="https://cas.org.ar/alfabeto-manual-argentino/" target="_blank" rel="noopener">CAS (2022)</a>. Los videos de YouTube se reproducen exclusivamente mediante el reproductor oficial embebido (<code>youtube-nocookie.com</code>), sin descarga ni redistribución. Para aprender LSA completa, acudí siempre a la comunidad sorda.</p>
           </div>
         </div>
       </section>

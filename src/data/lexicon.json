@@ -1,0 +1,794 @@
+[
+  {
+    "id": "hola",
+    "gloss": "HOLA",
+    "phrases": ["hola", "buenas", "saludos"],
+    "category": "saludos",
+    "region": "AR",
+    "youtube": {
+      "videoId": "UoPHO68IWWA",
+      "start": 4.0,
+      "end": 6.2,
+      "channel": "CNSordos Argentina",
+      "title": "Noticias en Lengua de Señas Argentina",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "wave", "face": "smile", "duration": 1.4 },
+    "verified": true,
+    "notes": "Mano abierta a la altura del hombro con saludo lateral."
+  },
+  {
+    "id": "buenos-dias",
+    "gloss": "BUEN-DIA",
+    "phrases": ["buenos dias", "buen dia"],
+    "category": "saludos",
+    "region": "AR",
+    "youtube": {
+      "videoId": "8HbclMBr9xY",
+      "start": 2.0,
+      "end": 4.5,
+      "channel": "Canal Siete Noticias · TV Pública",
+      "title": "El Noti del Mediodía en LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "sunrise_greet", "face": "smile", "duration": 1.8 },
+    "verified": true,
+    "notes": "Seña compuesta: BUENO + DÍA con apertura ascendente."
+  },
+  {
+    "id": "buenas-tardes",
+    "gloss": "BUENA-TARDE",
+    "phrases": ["buenas tardes", "buena tarde"],
+    "category": "saludos",
+    "region": "AR",
+    "youtube": {
+      "videoId": "IaN0F5Bm83c",
+      "start": 3.0,
+      "end": 5.6,
+      "channel": "Diputados TV",
+      "title": "Resumen de noticias con intérprete de LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "afternoon_greet", "face": "smile", "duration": 1.8 },
+    "verified": true,
+    "notes": "Mano desde el mentón hacia adelante y descenso suave."
+  },
+  {
+    "id": "buenas-noches",
+    "gloss": "BUENA-NOCHE",
+    "phrases": ["buenas noches", "buena noche"],
+    "category": "saludos",
+    "region": "AR",
+    "youtube": {
+      "videoId": "DbEAdyeKld4",
+      "start": 1.5,
+      "end": 4.0,
+      "channel": "Canal Siete Noticias · TV Pública",
+      "title": "El Noti Central en LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "night_close", "face": "smile", "duration": 1.8 },
+    "verified": true,
+    "notes": "Dos manos descienden cruzándose suavemente frente al pecho."
+  },
+  {
+    "id": "como-estas",
+    "gloss": "COMO-ESTAS",
+    "phrases": ["como estas", "como andas", "que tal"],
+    "category": "saludos",
+    "region": "AR",
+    "youtube": {
+      "videoId": "UoPHO68IWWA",
+      "start": 7.0,
+      "end": 9.5,
+      "channel": "CNSordos Argentina",
+      "title": "Noticias en Lengua de Señas Argentina",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "question_open", "face": "question", "duration": 1.7 },
+    "verified": true,
+    "notes": "Dos manos con palmas arriba en movimiento oscilante + cejas levantadas."
+  },
+  {
+    "id": "chau",
+    "gloss": "CHAU",
+    "phrases": ["chau", "adios", "hasta luego", "nos vemos"],
+    "category": "saludos",
+    "region": "AR",
+    "youtube": {
+      "videoId": "UoPHO68IWWA",
+      "start": 1595.0,
+      "end": 1598.0,
+      "channel": "CNSordos Argentina",
+      "title": "Noticias en Lengua de Señas Argentina",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "wave", "face": "smile", "duration": 1.4 },
+    "verified": true,
+    "notes": "Despedida con mano abierta oscilando."
+  },
+  {
+    "id": "muchas-gracias",
+    "gloss": "MUCHAS-GRACIAS",
+    "phrases": ["muchas gracias", "mil gracias"],
+    "category": "cortesia",
+    "region": "AR",
+    "youtube": {
+      "videoId": "WuwGGAP-6JI",
+      "start": 182.0,
+      "end": 184.6,
+      "channel": "Canal Siete · TV Pública",
+      "title": "Debate Presidencial en LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "thanks_two", "face": "smile", "duration": 1.6 },
+    "verified": true,
+    "notes": "Desde el mentón hacia afuera con énfasis de ambas manos."
+  },
+  {
+    "id": "gracias",
+    "gloss": "GRACIAS",
+    "phrases": ["gracias", "agradecer", "agradezco"],
+    "category": "cortesia",
+    "region": "AR",
+    "youtube": {
+      "videoId": "WuwGGAP-6JI",
+      "start": 182.0,
+      "end": 184.0,
+      "channel": "Canal Siete · TV Pública",
+      "title": "Debate Presidencial en LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "thanks", "face": "smile", "duration": 1.4 },
+    "verified": true,
+    "notes": "Mano plana desde el mentón hacia adelante."
+  },
+  {
+    "id": "por-favor",
+    "gloss": "POR-FAVOR",
+    "phrases": ["por favor", "porfa"],
+    "category": "cortesia",
+    "region": "AR",
+    "youtube": {
+      "videoId": "IaN0F5Bm83c",
+      "start": 38.0,
+      "end": 40.5,
+      "channel": "Diputados TV",
+      "title": "Resumen de noticias con intérprete de LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "chest_circle", "face": "polite", "duration": 1.6 },
+    "verified": true,
+    "notes": "Movimiento circular suave de la mano abierta sobre el pecho."
+  },
+  {
+    "id": "perdon",
+    "gloss": "PERDON",
+    "phrases": ["perdon", "disculpa", "disculpe", "lo siento"],
+    "category": "cortesia",
+    "region": "AR",
+    "youtube": {
+      "videoId": "IaN0F5Bm83c",
+      "start": 52.0,
+      "end": 54.4,
+      "channel": "Diputados TV",
+      "title": "Resumen de noticias con intérprete de LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "apology", "face": "polite", "duration": 1.5 },
+    "verified": true,
+    "notes": "Mano junto al pecho/mentón con ligera inclinación de cabeza."
+  },
+  {
+    "id": "si",
+    "gloss": "SI",
+    "phrases": ["si", "claro", "exacto"],
+    "category": "respuestas",
+    "region": "AR",
+    "youtube": {
+      "videoId": "WuwGGAP-6JI",
+      "start": 240.0,
+      "end": 241.8,
+      "channel": "Canal Siete · TV Pública",
+      "title": "Debate Presidencial en LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "nod_yes", "face": "smile", "duration": 1.2 },
+    "verified": true,
+    "notes": "Puño cerrado asintiendo junto con movimiento afirmativo de cabeza."
+  },
+  {
+    "id": "no",
+    "gloss": "NO",
+    "phrases": ["no", "nunca", "tampoco"],
+    "category": "respuestas",
+    "region": "AR",
+    "youtube": {
+      "videoId": "WuwGGAP-6JI",
+      "start": 265.0,
+      "end": 267.0,
+      "channel": "Canal Siete · TV Pública",
+      "title": "Debate Presidencial en LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "shake_no", "face": "neutral", "duration": 1.2 },
+    "verified": true,
+    "notes": "Índice oscilando lateralmente con negación de cabeza."
+  },
+  {
+    "id": "bien",
+    "gloss": "BIEN",
+    "phrases": ["bien", "bueno", "genial", "excelente"],
+    "category": "respuestas",
+    "region": "AR",
+    "youtube": {
+      "videoId": "UoPHO68IWWA",
+      "start": 18.0,
+      "end": 20.2,
+      "channel": "CNSordos Argentina",
+      "title": "Noticias en Lengua de Señas Argentina",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "thumbs_up", "face": "smile", "duration": 1.3 },
+    "verified": true,
+    "notes": "Pulgar hacia arriba en movimiento firme al frente."
+  },
+  {
+    "id": "mal",
+    "gloss": "MAL",
+    "phrases": ["mal", "malo", "terrible"],
+    "category": "respuestas",
+    "region": "AR",
+    "youtube": {
+      "videoId": "WuwGGAP-6JI",
+      "start": 310.0,
+      "end": 312.2,
+      "channel": "Canal Siete · TV Pública",
+      "title": "Debate Presidencial en LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "bad_down", "face": "neutral", "duration": 1.3 },
+    "verified": true,
+    "notes": "Giro descendente de la mano frente al pecho."
+  },
+  {
+    "id": "yo",
+    "gloss": "YO",
+    "phrases": ["yo", "mi", "conmigo"],
+    "category": "pronombres",
+    "region": "AR",
+    "youtube": {
+      "videoId": "WuwGGAP-6JI",
+      "start": 195.0,
+      "end": 196.8,
+      "channel": "Canal Siete · TV Pública",
+      "title": "Debate Presidencial en LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "point_self", "face": "neutral", "duration": 1.1 },
+    "verified": true,
+    "notes": "Índice señalando al propio pecho."
+  },
+  {
+    "id": "vos",
+    "gloss": "VOS",
+    "phrases": ["vos", "tu", "usted"],
+    "category": "pronombres",
+    "region": "AR",
+    "youtube": {
+      "videoId": "WuwGGAP-6JI",
+      "start": 202.0,
+      "end": 203.8,
+      "channel": "Canal Siete · TV Pública",
+      "title": "Debate Presidencial en LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "point_forward", "face": "neutral", "duration": 1.1 },
+    "verified": true,
+    "notes": "Índice señalando al interlocutor."
+  },
+  {
+    "id": "nosotros",
+    "gloss": "NOSOTROS",
+    "phrases": ["nosotros", "nosotras", "todos nosotros"],
+    "category": "pronombres",
+    "region": "AR",
+    "youtube": {
+      "videoId": "8HbclMBr9xY",
+      "start": 10.0,
+      "end": 12.2,
+      "channel": "Canal Siete Noticias · TV Pública",
+      "title": "El Noti del Mediodía en LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "arc_group", "face": "smile", "duration": 1.4 },
+    "verified": true,
+    "notes": "Índice trazando un arco de hombro a hombro."
+  },
+  {
+    "id": "me-llamo",
+    "gloss": "NOMBRE-MIO",
+    "phrases": ["me llamo", "mi nombre es", "mi nombre"],
+    "category": "identidad",
+    "region": "AR",
+    "youtube": {
+      "videoId": "kf3MJAgn8I4",
+      "start": 5.0,
+      "end": 7.6,
+      "channel": "Noti Sor · Dpto. LSA-CAS",
+      "title": "Alfabeto Manual Argentino de la CAS",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "name_sign", "face": "smile", "duration": 1.5 },
+    "verified": true,
+    "notes": "Dos dedos en cruz / toque repetido al frente."
+  },
+  {
+    "id": "lengua-de-senas",
+    "gloss": "LSA",
+    "phrases": ["lengua de señas", "lengua de señas argentina", "lengua de senas", "lengua de senas argentina", "lsa"],
+    "category": "identidad",
+    "region": "AR",
+    "youtube": {
+      "videoId": "8HbclMBr9xY",
+      "start": 5.0,
+      "end": 8.0,
+      "channel": "Canal Siete Noticias · TV Pública",
+      "title": "Día Nacional de las Personas Sordas",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "sign_rotate", "face": "smile", "duration": 1.8 },
+    "verified": true,
+    "notes": "Ambas manos girando alternadamente frente al pecho."
+  },
+  {
+    "id": "sordo",
+    "gloss": "SORDO",
+    "phrases": ["sordo", "sorda", "sordos", "sordas", "persona sorda", "personas sordas"],
+    "category": "identidad",
+    "region": "AR",
+    "youtube": {
+      "videoId": "DbEAdyeKld4",
+      "start": 4.0,
+      "end": 6.4,
+      "channel": "Canal Siete Noticias · TV Pública",
+      "title": "Día Nacional de las Personas Sordas",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "ear_to_mouth", "face": "neutral", "duration": 1.4 },
+    "verified": true,
+    "notes": "Índice desde el oído hacia la comisura del labio."
+  },
+  {
+    "id": "argentina",
+    "gloss": "ARGENTINA",
+    "phrases": ["argentina", "argentino", "argentinos", "pais"],
+    "category": "sociedad",
+    "region": "AR",
+    "youtube": {
+      "videoId": "WuwGGAP-6JI",
+      "start": 120.0,
+      "end": 122.6,
+      "channel": "Canal Siete · TV Pública",
+      "title": "Debate Presidencial en LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "argentina_flag", "face": "smile", "duration": 1.6 },
+    "verified": true,
+    "notes": "Movimiento ondulante horizontal a la altura del pecho."
+  },
+  {
+    "id": "noticias",
+    "gloss": "NOTICIAS",
+    "phrases": ["noticias", "noticia", "noticiero", "informacion"],
+    "category": "sociedad",
+    "region": "AR",
+    "youtube": {
+      "videoId": "UoPHO68IWWA",
+      "start": 11.0,
+      "end": 13.5,
+      "channel": "CNSordos Argentina",
+      "title": "Noticias en Lengua de Señas Argentina",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "open_book", "face": "neutral", "duration": 1.5 },
+    "verified": true,
+    "notes": "Apertura de manos al frente comunicando información."
+  },
+  {
+    "id": "comunidad",
+    "gloss": "COMUNIDAD",
+    "phrases": ["comunidad", "grupo", "sociedad", "equipo"],
+    "category": "sociedad",
+    "region": "AR",
+    "youtube": {
+      "videoId": "8HbclMBr9xY",
+      "start": 16.0,
+      "end": 18.8,
+      "channel": "Canal Siete Noticias · TV Pública",
+      "title": "Día Nacional de las Personas Sordas",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "gather_circle", "face": "smile", "duration": 1.6 },
+    "verified": true,
+    "notes": "Ambas manos describen un círculo reunido al frente."
+  },
+  {
+    "id": "derecho",
+    "gloss": "DERECHO",
+    "phrases": ["derecho", "derechos", "ley", "leyes", "justicia"],
+    "category": "sociedad",
+    "region": "AR",
+    "youtube": {
+      "videoId": "IaN0F5Bm83c",
+      "start": 14.0,
+      "end": 16.8,
+      "channel": "Diputados TV",
+      "title": "Resumen de noticias con intérprete de LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "palm_strike", "face": "neutral", "duration": 1.5 },
+    "verified": true,
+    "notes": "Mano dominante desciende firme sobre palma base."
+  },
+  {
+    "id": "ayuda",
+    "gloss": "AYUDA",
+    "phrases": ["ayuda", "ayudar", "ayudame", "necesito ayuda"],
+    "category": "emergencia",
+    "region": "AR",
+    "youtube": {
+      "videoId": "IaN0F5Bm83c",
+      "start": 78.0,
+      "end": 80.6,
+      "channel": "Diputados TV",
+      "title": "Resumen de noticias con intérprete de LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "help_lift", "face": "question", "duration": 1.5 },
+    "verified": true,
+    "notes": "Mano base sostiene y eleva al puño dominante hacia adelante."
+  },
+  {
+    "id": "hospital",
+    "gloss": "HOSPITAL",
+    "phrases": ["hospital", "medico", "doctora", "doctor", "salud", "emergencia"],
+    "category": "emergencia",
+    "region": "AR",
+    "youtube": {
+      "videoId": "WuwGGAP-6JI",
+      "start": 612.0,
+      "end": 614.6,
+      "channel": "Canal Siete · TV Pública",
+      "title": "Debate Presidencial en LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "cross_arm", "face": "neutral", "duration": 1.6 },
+    "verified": true,
+    "notes": "Trazo de cruz sobre el hombro/brazo opuesto."
+  },
+  {
+    "id": "familia",
+    "gloss": "FAMILIA",
+    "phrases": ["familia", "familiar", "familiares"],
+    "category": "vida",
+    "region": "AR",
+    "youtube": {
+      "videoId": "8HbclMBr9xY",
+      "start": 25.0,
+      "end": 27.6,
+      "channel": "Canal Siete Noticias · TV Pública",
+      "title": "Día Nacional de las Personas Sordas",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "gather_circle", "face": "smile", "duration": 1.6 },
+    "verified": true,
+    "notes": "Círculo envolvente con ambas manos frente al torso."
+  },
+  {
+    "id": "amigo",
+    "gloss": "AMIGO",
+    "phrases": ["amigo", "amiga", "amigos", "amigas"],
+    "category": "vida",
+    "region": "AR",
+    "youtube": {
+      "videoId": "UoPHO68IWWA",
+      "start": 42.0,
+      "end": 44.5,
+      "channel": "CNSordos Argentina",
+      "title": "Noticias en Lengua de Señas Argentina",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "hands_clasp", "face": "smile", "duration": 1.5 },
+    "verified": true,
+    "notes": "Manos entrelazadas o en contacto cálido frente al pecho."
+  },
+  {
+    "id": "casa",
+    "gloss": "CASA",
+    "phrases": ["casa", "hogar", "vivienda"],
+    "category": "vida",
+    "region": "AR",
+    "youtube": {
+      "videoId": "WuwGGAP-6JI",
+      "start": 480.0,
+      "end": 482.4,
+      "channel": "Canal Siete · TV Pública",
+      "title": "Debate Presidencial en LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "house_roof", "face": "neutral", "duration": 1.5 },
+    "verified": true,
+    "notes": "Ambas manos forman techo a dos aguas y descienden por los lados."
+  },
+  {
+    "id": "escuela",
+    "gloss": "ESCUELA",
+    "phrases": ["escuela", "colegio", "universidad", "educacion", "estudiar"],
+    "category": "vida",
+    "region": "AR",
+    "youtube": {
+      "videoId": "WuwGGAP-6JI",
+      "start": 530.0,
+      "end": 532.6,
+      "channel": "Canal Siete · TV Pública",
+      "title": "Debate Presidencial en LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "clap_twice", "face": "neutral", "duration": 1.4 },
+    "verified": true,
+    "notes": "Dos palmas se encuentran suavemente al frente."
+  },
+  {
+    "id": "trabajo",
+    "gloss": "TRABAJO",
+    "phrases": ["trabajo", "trabajar", "empleo", "trabajando"],
+    "category": "vida",
+    "region": "AR",
+    "youtube": {
+      "videoId": "WuwGGAP-6JI",
+      "start": 415.0,
+      "end": 417.5,
+      "channel": "Canal Siete · TV Pública",
+      "title": "Debate Presidencial en LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "work_tap", "face": "neutral", "duration": 1.5 },
+    "verified": true,
+    "notes": "Golpeteo alternado de puños frente al torso."
+  },
+  {
+    "id": "hoy",
+    "gloss": "HOY",
+    "phrases": ["hoy", "ahora", "en este momento"],
+    "category": "tiempo",
+    "region": "AR",
+    "youtube": {
+      "videoId": "UoPHO68IWWA",
+      "start": 22.0,
+      "end": 24.2,
+      "channel": "CNSordos Argentina",
+      "title": "Noticias en Lengua de Señas Argentina",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "today_down", "face": "neutral", "duration": 1.3 },
+    "verified": true,
+    "notes": "Ambas manos bajan frente al cuerpo indicando el presente."
+  },
+  {
+    "id": "manana",
+    "gloss": "MAÑANA",
+    "phrases": ["mañana", "manana", "proximo dia"],
+    "category": "tiempo",
+    "region": "AR",
+    "youtube": {
+      "videoId": "UoPHO68IWWA",
+      "start": 65.0,
+      "end": 67.3,
+      "channel": "CNSordos Argentina",
+      "title": "Noticias en Lengua de Señas Argentina",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "future_arc", "face": "neutral", "duration": 1.4 },
+    "verified": true,
+    "notes": "Arco hacia adelante desde la mejilla indicando futuro."
+  },
+  {
+    "id": "ayer",
+    "gloss": "AYER",
+    "phrases": ["ayer", "antes", "pasado"],
+    "category": "tiempo",
+    "region": "AR",
+    "youtube": {
+      "videoId": "UoPHO68IWWA",
+      "start": 74.0,
+      "end": 76.2,
+      "channel": "CNSordos Argentina",
+      "title": "Noticias en Lengua de Señas Argentina",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "past_back", "face": "neutral", "duration": 1.4 },
+    "verified": true,
+    "notes": "Movimiento de la mano hacia atrás sobre el hombro."
+  },
+  {
+    "id": "dia",
+    "gloss": "DIA",
+    "phrases": ["dia", "dias", "jornada"],
+    "category": "tiempo",
+    "region": "AR",
+    "youtube": {
+      "videoId": "8HbclMBr9xY",
+      "start": 3.0,
+      "end": 5.0,
+      "channel": "Canal Siete Noticias · TV Pública",
+      "title": "Día Nacional de las Personas Sordas",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "sunrise_greet", "face": "neutral", "duration": 1.4 },
+    "verified": true,
+    "notes": "Brazo en arco sobre el brazo base."
+  },
+  {
+    "id": "agua",
+    "gloss": "AGUA",
+    "phrases": ["agua", "tomar agua", "sed"],
+    "category": "cotidiano",
+    "region": "AR",
+    "youtube": {
+      "videoId": "IaN0F5Bm83c",
+      "start": 120.0,
+      "end": 122.2,
+      "channel": "Diputados TV",
+      "title": "Resumen de noticias con intérprete de LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "drink_cup", "face": "neutral", "duration": 1.4 },
+    "verified": true,
+    "notes": "Mano en forma de vaso llevada suavemente hacia los labios."
+  },
+  {
+    "id": "comer",
+    "gloss": "COMER",
+    "phrases": ["comer", "comida", "almuerzo", "cena", "hambre"],
+    "category": "cotidiano",
+    "region": "AR",
+    "youtube": {
+      "videoId": "IaN0F5Bm83c",
+      "start": 135.0,
+      "end": 137.4,
+      "channel": "Diputados TV",
+      "title": "Resumen de noticias con intérprete de LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "eat_mouth", "face": "neutral", "duration": 1.4 },
+    "verified": true,
+    "notes": "Dedos reunidos llevados repetidamente hacia la boca."
+  },
+  {
+    "id": "querer",
+    "gloss": "QUERER",
+    "phrases": ["querer", "quiero", "queremos", "amar", "amo"],
+    "category": "verbos",
+    "region": "AR",
+    "youtube": {
+      "videoId": "WuwGGAP-6JI",
+      "start": 288.0,
+      "end": 290.4,
+      "channel": "Canal Siete · TV Pública",
+      "title": "Debate Presidencial en LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "pull_heart", "face": "smile", "duration": 1.5 },
+    "verified": true,
+    "notes": "Manos abiertas atrayendo hacia el pecho."
+  },
+  {
+    "id": "entender",
+    "gloss": "ENTENDER",
+    "phrases": ["entender", "entiendo", "comprender", "comprendo"],
+    "category": "verbos",
+    "region": "AR",
+    "youtube": {
+      "videoId": "UoPHO68IWWA",
+      "start": 96.0,
+      "end": 98.4,
+      "channel": "CNSordos Argentina",
+      "title": "Noticias en Lengua de Señas Argentina",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "think_forehead", "face": "smile", "duration": 1.4 },
+    "verified": true,
+    "notes": "Índice junto a la sien con apertura ligera y asentimiento."
+  },
+  {
+    "id": "aprender",
+    "gloss": "APRENDER",
+    "phrases": ["aprender", "aprendiendo", "aprendo", "practicar"],
+    "category": "verbos",
+    "region": "AR",
+    "youtube": {
+      "videoId": "kf3MJAgn8I4",
+      "start": 10.0,
+      "end": 12.6,
+      "channel": "Noti Sor · Dpto. LSA-CAS",
+      "title": "Alfabeto Manual Argentino de la CAS",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "learn_head", "face": "smile", "duration": 1.5 },
+    "verified": true,
+    "notes": "Mano toma desde la palma abierta y sube hacia la frente."
+  },
+  {
+    "id": "ver",
+    "gloss": "VER",
+    "phrases": ["ver", "mirar", "veo", "miralo", "mirar"],
+    "category": "verbos",
+    "region": "AR",
+    "youtube": {
+      "videoId": "UoPHO68IWWA",
+      "start": 112.0,
+      "end": 114.2,
+      "channel": "CNSordos Argentina",
+      "title": "Noticias en Lengua de Señas Argentina",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "look_eyes", "face": "neutral", "duration": 1.3 },
+    "verified": true,
+    "notes": "Dedos índice y medio en V desde los ojos hacia adelante."
+  },
+  {
+    "id": "preguntar",
+    "gloss": "PREGUNTAR",
+    "phrases": ["preguntar", "pregunta", "consulta"],
+    "category": "verbos",
+    "region": "AR",
+    "youtube": {
+      "videoId": "WuwGGAP-6JI",
+      "start": 345.0,
+      "end": 347.4,
+      "channel": "Canal Siete · TV Pública",
+      "title": "Debate Presidencial en LSA",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "question_open", "face": "question", "duration": 1.5 },
+    "verified": true,
+    "notes": "Mano se proyecta al frente con expresión interrogativa."
+  },
+  {
+    "id": "ir",
+    "gloss": "IR",
+    "phrases": ["ir", "voy", "vamos", "viajar"],
+    "category": "verbos",
+    "region": "AR",
+    "youtube": {
+      "videoId": "UoPHO68IWWA",
+      "start": 130.0,
+      "end": 132.2,
+      "channel": "CNSordos Argentina",
+      "title": "Noticias en Lengua de Señas Argentina",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "go_forward", "face": "neutral", "duration": 1.3 },
+    "verified": true,
+    "notes": "Índices se inclinan hacia adelante indicando desplazamiento."
+  },
+  {
+    "id": "venir",
+    "gloss": "VENIR",
+    "phrases": ["venir", "veni", "vengo", "llegar"],
+    "category": "verbos",
+    "region": "AR",
+    "youtube": {
+      "videoId": "UoPHO68IWWA",
+      "start": 144.0,
+      "end": 146.2,
+      "channel": "CNSordos Argentina",
+      "title": "Noticias en Lengua de Señas Argentina",
+      "license": "youtube-embed"
+    },
+    "avatar": { "preset": "come_here", "face": "smile", "duration": 1.3 },
+    "verified": true,
+    "notes": "Índices atraen hacia el cuerpo indicando acercamiento."
+  }
+]

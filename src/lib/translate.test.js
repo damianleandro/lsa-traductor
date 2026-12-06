@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { normalize, tokenize, groupWords, playbackSequence, countSigns } from './translate.js';
+import { normalize, tokenize, translateHybrid, groupWords, playbackSequence, countSigns, countLexical } from './translate.js';
 import { SIGNS } from '../data/alphabet.js';
+import { getSeedLexicon, parseYouTubeId, validateEntry } from '../data/lexiconStore.js';
 
 const keys = (text, opts) => tokenize(text, opts).filter((t) => t.type === 'sign').map((t) => t.key);
 
@@ -55,5 +56,75 @@ describe('agrupación y reproducción', () => {
     const seq = playbackSequence(tokenize('hola che '));
     expect(seq.filter((s) => s.type === 'pause').length).toBe(1);
     expect(seq.at(-1).type).toBe('sign');
+  });
+});
+
+describe('translateHybrid (motor léxico + fallback CAS)', () => {
+  const lexicon = getSeedLexicon();
+
+  it('reconoce expresiones multipalabra antes que palabras sueltas', () => {
+    const tokens = translateHybrid('Buenos días Argentina, muchas gracias', { lexicon });
+    const glosses = tokens.filter((t) => t.type === 'lexical').map((t) => t.gloss);
+    expect(glosses).toEqual(['BUEN-DIA', 'ARGENTINA', 'MUCHAS-GRACIAS']);
+    expect(countLexical(tokens)).toBe(3);
+  });
+
+  it('combina señas léxicas con fallback dactilológico para nombres propios', () => {
+    const tokens = translateHybrid('Hola Valentina', { lexicon });
+    expect(tokens[0].type).toBe('lexical');
+    expect(tokens[0].gloss).toBe('HOLA');
+    const spelled = tokens.filter((t) => t.type === 'sign').map((t) => t.key);
+    expect(spelled).toEqual(['v1', 'a', 'l', 'e', 'n', 't', 'i', 'n', 'a']);
+  });
+
+  it('reordena marcadores temporales y omite conectores en modo Glosa LSA', () => {
+    const tokens = translateHybrid('Quiero aprender la lengua de señas hoy', { lexicon, glossOrder: true });
+    const glosses = tokens.filter((t) => t.type === 'lexical').map((t) => t.gloss);
+    expect(glosses[0]).toBe('HOY');
+    expect(glosses).toContain('QUERER');
+    expect(glosses).toContain('APRENDER');
+    expect(glosses).toContain('LSA');
+    // "la" debe haberse omitido en modo glosa
+    expect(tokens.some((t) => t.type === 'sign')).toBe(false);
+  });
+
+  it('conserva índices exactos del texto original en tokens léxicos y dactilológicos', () => {
+    const src = 'Hola, buenos días Damían';
+    const tokens = translateHybrid(src, { lexicon });
+    for (const tok of tokens) {
+      if (tok.type !== 'space') {
+        expect(src.slice(tok.index, tok.index + tok.length)).toBe(tok.char);
+      }
+    }
+  });
+});
+
+describe('lexiconStore y catálogo semilla', () => {
+  it('todas las entradas semilla tienen glosa, frases y timestamps válidos', () => {
+    const lex = getSeedLexicon();
+    expect(lex.length).toBeGreaterThanOrEqual(40);
+    for (const item of lex) {
+      expect(item.id).toBeTruthy();
+      expect(item.gloss).toBeTruthy();
+      expect(item.phrases.length).toBeGreaterThan(0);
+      if (item.youtube) {
+        expect(item.youtube.videoId).toMatch(/^[a-zA-Z0-9_-]{11}$/);
+        expect(item.youtube.end).toBeGreaterThan(item.youtube.start);
+      }
+    }
+  });
+
+  it('extrae videoId de URLs de YouTube en varios formatos', () => {
+    expect(parseYouTubeId('https://www.youtube.com/watch?v=UoPHO68IWWA&t=10s')).toBe('UoPHO68IWWA');
+    expect(parseYouTubeId('https://youtu.be/WuwGGAP-6JI')).toBe('WuwGGAP-6JI');
+    expect(parseYouTubeId('https://www.youtube-nocookie.com/embed/IaN0F5Bm83c')).toBe('IaN0F5Bm83c');
+    expect(parseYouTubeId('kf3MJAgn8I4')).toBe('kf3MJAgn8I4');
+  });
+
+  it('valida entradas del curador y rechaza rangos invertidos', () => {
+    const ok = validateEntry({ phrases: 'mate, tomar mate', videoId: 'UoPHO68IWWA', start: 5, end: 8 });
+    expect(ok.gloss).toBe('MATE');
+    expect(ok.youtube.start).toBe(5);
+    expect(() => validateEntry({ phrases: 'mate', videoId: 'UoPHO68IWWA', start: 10, end: 5 })).toThrow();
   });
 });

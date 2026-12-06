@@ -24,7 +24,7 @@ export function signTags(sign) {
   return html;
 }
 
-/** Tira de señas agrupadas por palabra. */
+/** Tira de señas agrupadas por palabra o seña léxica. */
 export function renderStrip(container, words, seqIndexOf) {
   if (!words.length) {
     container.innerHTML = '<p class="strip-empty">Todavía no hay texto. Escribí algo arriba o elegí un ejemplo.</p>';
@@ -32,8 +32,9 @@ export function renderStrip(container, words, seqIndexOf) {
   }
   const frag = document.createDocumentFragment();
   for (const word of words) {
+    const isLexical = word.length === 1 && word[0].type === 'lexical';
     const w = document.createElement('div');
-    w.className = 'word';
+    w.className = isLexical ? 'word word-lexical' : 'word';
     const signs = document.createElement('div');
     signs.className = 'word-signs';
     let label = '';
@@ -43,7 +44,13 @@ export function renderStrip(container, words, seqIndexOf) {
       b.type = 'button';
       b.className = 'sign-tile';
       b.dataset.seq = seqIndexOf.get(t);
-      if (t.type === 'sign') {
+      if (t.type === 'lexical') {
+        b.classList.add('is-lexical');
+        b.dataset.id = t.id;
+        b.setAttribute('aria-label', `Seña LSA ${t.gloss} (${t.char})`);
+        const hasYt = Boolean(t.entry?.youtube?.videoId);
+        b.innerHTML = `<span class="lex-tile-badge">${hasYt ? 'YT · 3D' : '3D'}</span><strong class="lex-tile-gloss">${escapeHtml(t.gloss)}</strong><span class="lex-tile-sub">${escapeHtml(t.entry?.youtube?.channel?.split('·')[0]?.trim() || 'LSA')}</span>`;
+      } else if (t.type === 'sign') {
         const s = SIGNS[t.key];
         b.dataset.key = t.key;
         b.setAttribute('aria-label', `Letra ${s.label}`);

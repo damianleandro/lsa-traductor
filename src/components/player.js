@@ -3,14 +3,16 @@
  * dada (letras por segundo). Las pausas entre palabras duran 1,6× una letra.
  */
 export class Player {
-  constructor({ onStep, onState } = {}) {
+  constructor({ onStep, onState, getStepDuration } = {}) {
     this.seq = [];
     this.index = -1;
     this.lps = 1.25;
     this.playing = false;
+    this.loopCurrent = false;
     this.timer = null;
     this.onStep = onStep ?? (() => {});
     this.onState = onState ?? (() => {});
+    this.getStepDuration = getStepDuration ?? null;
   }
 
   setSequence(seq, { follow = true } = {}) {
@@ -22,11 +24,9 @@ export class Player {
       return;
     }
     if (this.playing) {
-      // Seguir reproduciendo; si el índice quedó fuera de rango, ajustarlo.
       if (this.index >= seq.length) this.index = seq.length - 1;
       return;
     }
-    // Modo "en vivo": mostrar la última seña escrita.
     if (follow) this.goTo(seq.length - 1);
     else this.goTo(Math.min(Math.max(this.index, 0), seq.length - 1));
   }
@@ -34,6 +34,10 @@ export class Player {
   setSpeed(lps) {
     this.lps = lps;
     if (this.playing) this.#schedule();
+  }
+
+  setLoopCurrent(loop) {
+    this.loopCurrent = Boolean(loop);
   }
 
   goTo(i) {
@@ -63,6 +67,19 @@ export class Player {
   next() { this.pause(); this.goTo(this.index + 1); }
   prev() { this.pause(); this.goTo(this.index - 1); }
 
+  /** Permite que un reproductor externo (ej. YouTube) dispare el avance al finalizar un clip. */
+  notifyExternalStepDone() {
+    if (!this.playing) return;
+    clearTimeout(this.timer);
+    this.timer = null;
+    if (this.loopCurrent) {
+      this.goTo(this.index);
+      this.#schedule();
+      return;
+    }
+    this.#advance();
+  }
+
   #advance() {
     if (!this.playing) return;
     if (this.index >= this.seq.length - 1) { this.pause(); return; }
@@ -74,7 +91,26 @@ export class Player {
     clearTimeout(this.timer);
     const item = this.seq[this.index];
     const base = 1000 / this.lps;
-    const ms = item?.type === 'pause' ? base * 1.6 : base;
-    this.timer = setTimeout(() => this.#advance(), ms);
+    let ms;
+    if (this.getStepDuration) {
+      ms = this.getStepDuration(item, this.lps);
+    }
+    if (ms == null) {
+      if (item?.type === 'pause') ms = base * 1.4;
+      else if (item?.type === 'lexical') {
+        const dur = item.entry?.avatar?.duration ?? 1.6;
+        ms = (dur * 1000) / Math.max(0.5, this.lps / 1.25);
+      } else {
+        ms = base;
+      }
+    }
+    this.timer = setTimeout(() => {
+      if (this.loopCurrent && this.playing) {
+        this.goTo(this.index);
+        this.#schedule();
+      } else {
+        this.#advance();
+      }
+    }, Math.max(220, ms));
   }
 }

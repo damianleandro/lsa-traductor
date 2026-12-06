@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local agent metadata and Python bytecode
+.agents/
+__pycache__/
+*.pyc

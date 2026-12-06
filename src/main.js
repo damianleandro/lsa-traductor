@@ -56,7 +56,7 @@ const el = {
 const state = {
   text: '',
   vVariant: 1,
-  stageMode: 'youtube', // 'youtube' | 'avatar' | 'fingerspell'
+  stageMode: 'fingerspell', // 'fingerspell' | 'youtube' | 'avatar'
   glossOrder: false,
   loopCurrent: false,
   lexicon: getSeedLexicon(),
@@ -107,11 +107,11 @@ async function showStep(item, index) {
     av.playStep(item);
     if (item.type === 'lexical') {
       el.letter.textContent = item.gloss;
-      el.tags.innerHTML = `<span class="tag tag-lexical">Avatar 3D · LSA</span><span class="tag">${escapeHtml(item.char)}</span>`;
+      el.tags.innerHTML = `<span class="tag tag-lexical">Avatar 3D (Beta) · LSA</span><span class="tag">${escapeHtml(item.char)}</span>`;
     } else if (item.type === 'sign') {
       const s = SIGNS[item.key];
       el.letter.textContent = s.label;
-      el.tags.innerHTML = `<span class="tag">Avatar 3D · Deletreo</span>${signTags(s)}`;
+      el.tags.innerHTML = `<span class="tag">Avatar 3D (Beta) · Deletreo</span>${signTags(s)}`;
     } else if (item.type === 'raw') {
       el.letter.textContent = item.char;
       el.tags.innerHTML = '<span class="tag">Carácter sin seña</span>';
@@ -123,7 +123,7 @@ async function showStep(item, index) {
     const yt = item.entry.youtube;
     el.card.dataset.state = 'youtube';
     el.letter.textContent = item.gloss;
-    el.tags.innerHTML = `<span class="tag tag-lexical">YouTube · ${escapeHtml(yt.channel)}</span><span class="tag">${yt.start}s–${yt.end}s</span>`;
+    el.tags.innerHTML = `<span class="tag tag-lexical">YouTube (Beta) · ${escapeHtml(yt.channel)}</span><span class="tag">${yt.start}s–${yt.end}s</span>`;
     ytPlayer.playSegment(yt, { autoplay: player.playing || true });
   } else if (item.type === 'lexical') {
     // Seña léxica sin video YouTube: usar Avatar 3D como respaldo
@@ -132,7 +132,7 @@ async function showStep(item, index) {
     const av = await ensureAvatar();
     av.playStep(item);
     el.letter.textContent = item.gloss;
-    el.tags.innerHTML = `<span class="tag tag-lexical">Avatar 3D · LSA</span>`;
+    el.tags.innerHTML = `<span class="tag tag-lexical">Avatar 3D (Beta) · LSA</span>`;
   } else if (item.type === 'sign') {
     ytPlayer.pause();
     const s = SIGNS[item.key];
@@ -230,7 +230,7 @@ function syncUrl() {
   const url = new URL(location.href);
   if (state.text) url.searchParams.set('t', state.text); else url.searchParams.delete('t');
   if (state.vVariant === 2) url.searchParams.set('v', '2'); else url.searchParams.delete('v');
-  if (state.stageMode !== 'youtube') url.searchParams.set('m', state.stageMode); else url.searchParams.delete('m');
+  if (state.stageMode !== 'fingerspell') url.searchParams.set('m', state.stageMode); else url.searchParams.delete('m');
   if (state.glossOrder) url.searchParams.set('g', '1'); else url.searchParams.delete('g');
   history.replaceState(null, '', url);
 }
@@ -425,6 +425,11 @@ const curator = initCurator({
     update({ follow: false });
   },
   onTryPhrase: (phrase) => {
+    if (state.stageMode === 'fingerspell') {
+      state.stageMode = 'youtube';
+      const ytRadio = $('#mode-youtube');
+      if (ytRadio) ytRadio.checked = true;
+    }
     el.input.value = phrase;
     update({ follow: false });
     player.goTo(0);
@@ -440,7 +445,7 @@ const preload = () => Object.values(SIGNS).forEach((s) => { const i = new Image(
 
 const params = new URLSearchParams(location.search);
 if (params.get('v') === '2') { state.vVariant = 2; $('#vvar-2').checked = true; }
-if (params.get('m') === 'avatar' || params.get('m') === 'fingerspell') {
+if (params.get('m') === 'youtube' || params.get('m') === 'avatar') {
   state.stageMode = params.get('m');
   const radio = $(`#mode-${state.stageMode}`);
   if (radio) radio.checked = true;

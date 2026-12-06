@@ -109,9 +109,12 @@ export function fillDialog(key, { imgs, letter, facts }) {
   facts.innerHTML = items.map((t) => `<li>${t}</li>`).join('');
 }
 
-export function renderVideos(container) {
+import { getTranscriptForVideo } from '../data/videoTranscripts.js';
+
+export function renderVideos(container, { onOpenLsa } = {}) {
   const frag = document.createDocumentFragment();
   for (const v of VIDEOS) {
+    const cuesCount = getTranscriptForVideo(v.id).length;
     const card = document.createElement('article');
     card.className = 'video-card';
     card.innerHTML = `
@@ -123,9 +126,15 @@ export function renderVideos(container) {
         </button>
       </div>
       <div class="video-body">
-        <span class="video-tag">${escapeHtml(v.tag)}</span>
+        <div class="video-top-meta">
+          <span class="video-tag">${escapeHtml(v.tag)}</span>
+          ${cuesCount ? `<span class="video-dataset-badge">${cuesCount} tramos LSA</span>` : ''}
+        </div>
         <h3 class="video-title">${escapeHtml(v.title)}</h3>
         <span class="video-channel">${escapeHtml(v.channel)}</span>
+        <div class="video-card-actions">
+          <button type="button" class="btn btn-primary btn-sm video-open-lsa">Traducción automática · LSA</button>
+        </div>
       </div>`;
     card.querySelector('.video-poster').addEventListener('click', (e) => {
       const frame = document.createElement('iframe');
@@ -135,6 +144,7 @@ export function renderVideos(container) {
       frame.allowFullscreen = true;
       e.currentTarget.replaceWith(frame);
     }, { once: true });
+    card.querySelector('.video-open-lsa').addEventListener('click', () => onOpenLsa?.(v));
     frag.append(card);
   }
   container.replaceChildren(frag);

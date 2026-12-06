@@ -128,3 +128,48 @@ describe('lexiconStore y catálogo semilla', () => {
     expect(() => validateEntry({ phrases: 'mate', videoId: 'UoPHO68IWWA', start: 10, end: 5 })).toThrow();
   });
 });
+
+import { VIDEOS } from '../data/videos.js';
+import {
+  getTranscriptForVideo,
+  parseSubtitleFile,
+  findActiveCue,
+  buildVideoDatasetEntry,
+} from '../data/videoTranscripts.js';
+
+describe('dataset de videos y traducción simultánea LSA', () => {
+  const lexicon = getSeedLexicon();
+
+  it('todos los videos de referencia tienen subtítulos temporizados asociados', () => {
+    for (const v of VIDEOS) {
+      const cues = getTranscriptForVideo(v.id);
+      expect(cues.length, v.id).toBeGreaterThan(0);
+      for (const c of cues) {
+        expect(c.end).toBeGreaterThan(c.start);
+        expect(c.text.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('parsea subtítulos en formato WebVTT (.vtt) y SubRip (.srt)', () => {
+    const vtt = `WEBVTT\n\n00:00:01.000 --> 00:00:03.500\nHola Argentina\n\n00:00:04.000 --> 00:00:06.200\nMuchas gracias`;
+    const srt = `1\n00:00:02,500 --> 00:00:05,000\nBuenos días\n`;
+    expect(parseSubtitleFile(vtt)).toEqual([
+      { start: 1, end: 3.5, text: 'Hola Argentina' },
+      { start: 4, end: 6.2, text: 'Muchas gracias' },
+    ]);
+    expect(parseSubtitleFile(srt)).toEqual([
+      { start: 2.5, end: 5, text: 'Buenos días' },
+    ]);
+  });
+
+  it('encuentra el cue activo para un timestamp y enriquece el dataset con glosas LSA', () => {
+    const cues = getTranscriptForVideo('8HbclMBr9xY');
+    const active = findActiveCue(cues, 2.0);
+    expect(active?.index).toBe(0);
+    const ds = buildVideoDatasetEntry(VIDEOS[2], cues, lexicon);
+    expect(ds.schema).toBe('lsa-video-dataset-v1');
+    expect(ds.stats.uniqueGlosses).toBeGreaterThan(3);
+    expect(ds.cues[0].glosses).toContain('BUEN-DIA');
+  });
+});

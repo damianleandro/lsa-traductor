@@ -505,3 +505,94 @@ img.is-broken { visibility: hidden; }
 }
 .curator-preview iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius-s); }
 
+/* ---------- Video cards + Traducción automática LSA ---------- */
+.video-top-meta { display: flex; align-items: center; justify-content: space-between; gap: .4rem; flex-wrap: wrap; }
+.video-dataset-badge {
+  font-size: .72rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px;
+  background: var(--sky-100); color: var(--sky-900); border: 1px solid var(--sky-300);
+}
+.video-card-actions { margin-top: .55rem; }
+.btn-sm { padding: .42rem .75rem; font-size: .84rem; }
+
+.vlsa-dialog {
+  width: min(96vw, 1080px); max-height: 92vh; overflow: auto; padding: 1.2rem;
+}
+.vlsa-header {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+  flex-wrap: wrap; padding-bottom: .9rem; border-bottom: 1px solid var(--paper-200);
+}
+.vlsa-header h2 { font-size: 1.25rem; }
+.vlsa-header-actions { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.vlsa-close-form { margin: 0; }
+.vlsa-toggle { background: var(--sky-100); border-color: var(--sky-300); color: var(--sky-900); font-weight: 700; }
+
+.vlsa-body {
+  display: grid; gap: 1.1rem; margin-top: 1rem;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: start;
+}
+@media (max-width: 860px) { .vlsa-body { grid-template-columns: 1fr; } }
+
+.vlsa-player-col { display: grid; gap: .8rem; }
+.vlsa-stage {
+  position: relative; width: 100%; aspect-ratio: 16 / 9;
+  border-radius: var(--radius-m); overflow: hidden; background: #0f172a;
+}
+.vlsa-yt-mount, .vlsa-yt-slot, .vlsa-yt-mount iframe {
+  width: 100%; height: 100%; border: 0; display: block;
+}
+.vlsa-pip {
+  position: absolute; right: .75rem; bottom: .75rem;
+  width: clamp(136px, 28%, 215px); aspect-ratio: 1;
+  border-radius: var(--radius-m); overflow: hidden;
+  border: 2px solid var(--sky-300);
+  background: radial-gradient(circle at 50% 35%, hsl(201 75% 96% / .95), hsl(201 45% 86% / .95));
+  box-shadow: 0 12px 28px hsl(214 62% 10% / .42);
+  z-index: 4;
+}
+.vlsa-pip[hidden] { display: none; }
+.vlsa-avatar { width: 100%; height: 100%; }
+.vlsa-avatar canvas { width: 100% !important; height: 100% !important; display: block; }
+.vlsa-pip-gloss {
+  position: absolute; left: 50%; bottom: .35rem; transform: translateX(-50%);
+  background: hsl(214 62% 14% / .88); color: #fff;
+  font-family: var(--font-display); font-size: .75rem; font-weight: 700;
+  padding: .15rem .55rem; border-radius: 999px; white-space: nowrap;
+  max-width: 92%; overflow: hidden; text-overflow: ellipsis;
+}
+
+.vlsa-live-bar {
+  padding: .8rem 1rem; border-radius: var(--radius-m);
+  background: var(--paper-100); border: 1px solid var(--paper-200);
+  display: grid; gap: .45rem;
+}
+.vlsa-caption { font-size: .98rem; color: var(--ink-900); font-weight: 700; }
+.vlsa-glosses, .vlsa-cue-glosses { display: flex; flex-wrap: wrap; gap: .35rem; }
+.vlsa-gloss-chip {
+  font-family: var(--font-display); font-size: .76rem; font-weight: 700;
+  padding: .12rem .5rem; border-radius: 999px;
+  background: var(--sky-100); color: var(--sky-900); border: 1px solid var(--sky-300);
+}
+.vlsa-gloss-chip.is-spell { background: #fff; color: var(--ink-500); border-color: var(--paper-200); }
+
+.vlsa-tools { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; }
+.vlsa-tools .field-input { flex: 1 1 200px; min-width: 160px; }
+
+.vlsa-dataset-col {
+  border: 1px solid var(--paper-200); border-radius: var(--radius-m);
+  padding: .9rem; background: var(--paper-50); display: grid; gap: .7rem;
+}
+.vlsa-dataset-head h3 { font-size: 1rem; }
+.vlsa-cues { display: grid; gap: .55rem; max-height: 440px; overflow: auto; padding-right: .2rem; }
+.vlsa-cue-row {
+  border: 1px solid var(--paper-200); border-radius: var(--radius-s);
+  padding: .65rem .75rem; background: #fff; cursor: pointer;
+  display: grid; gap: .35rem; transition: border-color .18s, background .18s;
+}
+.vlsa-cue-row:hover { border-color: var(--sky-300); }
+.vlsa-cue-row.is-active { border-color: var(--sky-700); background: hsl(201 80% 97%); box-shadow: 0 0 0 2px hsl(201 80% 72% / .35); }
+.vlsa-cue-head { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+.vlsa-time { font-size: .78rem; font-weight: 700; color: var(--sky-700); }
+.vlsa-cue-text { font-size: .88rem; color: var(--ink-900); line-height: 1.35; }
+
+

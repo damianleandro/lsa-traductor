@@ -255,8 +255,8 @@
       <!-- ===================== CONTEXTO ===================== -->
       <section id="contexto" class="container section" aria-labelledby="contexto-titulo">
         <div class="section-head">
-          <h2 id="contexto-titulo">LSA en contexto</h2>
-          <p class="muted">Transmisiones de la TV abierta y noticieros con intérprete de Lengua de Señas Argentina que alimentan las referencias embebidas de la beta.</p>
+          <h2 id="contexto-titulo">LSA en contexto · Traducción automática en video</h2>
+          <p class="muted">Cada video tiene su dataset de subtítulos temporizados asociados y la opción <strong>Traducción automática · LSA</strong> para ver al avatar humanoide 3D interpretando en simultáneo sobre el video.</p>
         </div>
         <div id="video-grid" class="video-grid"></div>
       </section>
@@ -312,6 +312,58 @@
       </form>
       <img id="chart-img" class="chart-img" alt="Lámina oficial del Alfabeto Manual Argentino, CAS 2022" width="724" height="1024" />
       <p class="chart-caption small muted">Confederación Argentina de Sordos · Departamento de LSA · Señario (2022) · <a id="chart-download" download="alfabeto-manual-argentino-cas.webp">Descargar</a> · <a href="https://cas.org.ar/alfabeto-manual-argentino/" target="_blank" rel="noopener">cas.org.ar</a></p>
+    </dialog>
+
+    <dialog id="video-lsa-dialog" class="sign-dialog vlsa-dialog" aria-labelledby="vlsa-title">
+      <div class="vlsa-header">
+        <div>
+          <h2 id="vlsa-title">Reproductor con Traducción automática · LSA</h2>
+          <p id="vlsa-channel" class="small muted"></p>
+        </div>
+        <div class="vlsa-header-actions">
+          <label class="toggle-pill vlsa-toggle" for="vlsa-auto-toggle">
+            <input id="vlsa-auto-toggle" type="checkbox" checked />
+            <span>Traducción automática · LSA</span>
+          </label>
+          <form method="dialog" class="vlsa-close-form">
+            <button class="icon-btn" aria-label="Cerrar" value="close">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="vlsa-body">
+        <div class="vlsa-player-col">
+          <div class="vlsa-stage">
+            <div id="vlsa-yt-mount" class="vlsa-yt-mount"></div>
+            <div id="vlsa-pip" class="vlsa-pip" aria-label="Intérprete virtual 3D en LSA">
+              <div id="vlsa-avatar" class="vlsa-avatar"></div>
+              <span id="vlsa-pip-gloss" class="vlsa-pip-gloss">LSA</span>
+            </div>
+          </div>
+
+          <div class="vlsa-live-bar">
+            <p id="vlsa-caption" class="vlsa-caption">Reproducí el video o tocá cualquier segmento para ver la traducción simultánea en LSA.</p>
+            <div id="vlsa-glosses" class="vlsa-glosses" aria-live="polite"></div>
+          </div>
+
+          <div class="vlsa-tools">
+            <input id="vlsa-url" class="field-input" type="url" placeholder="Pegá otra URL de YouTube para probar…" aria-label="URL de YouTube" />
+            <button id="vlsa-load-url" class="btn btn-ghost btn-sm" type="button">Cargar video</button>
+            <label class="btn btn-ghost btn-sm" for="vlsa-sub-file">Importar .vtt/.srt<input id="vlsa-sub-file" type="file" accept=".vtt,.srt,text/vtt,text/plain" hidden /></label>
+            <button id="vlsa-export" class="btn btn-ghost btn-sm" type="button">Exportar dataset JSON</button>
+          </div>
+        </div>
+
+        <aside class="vlsa-dataset-col" aria-label="Dataset temporizado del video">
+          <div class="vlsa-dataset-head">
+            <h3>Dataset asociado al video</h3>
+            <p id="vlsa-stats" class="small muted"></p>
+          </div>
+          <div id="vlsa-cues" class="vlsa-cues"></div>
+        </aside>
+      </div>
     </dialog>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>

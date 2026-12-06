@@ -7,6 +7,7 @@ import { createSpeech } from './components/speech.js';
 import { YouTubeSegmentPlayer } from './components/ytPlayer.js';
 import { HumanoidAvatar } from './components/avatar.js';
 import { initCurator } from './components/curator.js';
+import { VideoLsaPlayer } from './components/videoLsaPlayer.js';
 import { renderStrip, renderAlphabet, renderVideos, fillDialog, signTags, escapeHtml } from './components/views.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -391,8 +392,23 @@ document.addEventListener('error', (e) => {
   if (e.target instanceof HTMLImageElement) e.target.classList.add('is-broken');
 }, true);
 
-/* ---------------- Videos y Curador ---------------- */
-renderVideos(el.videos);
+/* ---------------- Videos, Traducción simultánea LSA y Curador ---------------- */
+const videoLsaPlayer = new VideoLsaPlayer($('#video-lsa-dialog'), {
+  getLexicon: () => state.lexicon,
+  onLexiconChanged: async () => {
+    state.lexicon = await loadLexicon();
+    curator.refresh();
+    update({ follow: false });
+  },
+  onToast: toast,
+});
+
+renderVideos(el.videos, {
+  onOpenLsa: (video) => {
+    player.pause();
+    videoLsaPlayer.open(video);
+  },
+});
 
 const curator = initCurator({
   listEl: el.lexList,

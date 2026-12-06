@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dactilo · Traductor en vivo al Alfabeto Manual Argentino (LSA)</title>
+    <meta name="description" content="Escribí o dictá cualquier texto y miralo al instante deletreado en el Alfabeto Manual Argentino oficial de la Confederación Argentina de Sordos (CAS, 2022)." />
+    <meta name="theme-color" content="#f6f3ec" />
+    <meta property="og:title" content="Dactilo · Traductor al Alfabeto Manual Argentino" />
+    <meta property="og:description" content="Texto → deletreo en Lengua de Señas Argentina, en tiempo real." />
+    <meta property="og:image" content="cas-alfabeto.png" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <a class="skip-link" href="#traductor">Saltar al traductor</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#" aria-label="Dactilo, inicio">
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="19" fill="var(--sky-500)" />
+            <circle cx="20" cy="20" r="14.5" fill="var(--sky-200)" />
+            <path d="M15 29v-9.5a1.6 1.6 0 0 1 3.2 0V18V11.6a1.6 1.6 0 0 1 3.2 0V18v-5a1.6 1.6 0 0 1 3.2 0v6.5l.8-1.4a1.6 1.6 0 0 1 2.8 1.6L25 26a5 5 0 0 1-4.4 3H15z" fill="#fff" stroke="var(--ink-900)" stroke-width="1.3" stroke-linejoin="round" />
+          </svg>
+          <span class="brand-text">Dactilo<span class="brand-sub">Alfabeto Manual Argentino</span></span>
+        </a>
+        <nav class="site-nav" aria-label="Secciones">
+          <a href="#traductor">Traductor</a>
+          <a href="#alfabeto">Alfabeto</a>
+          <a href="#contexto">LSA en contexto</a>
+          <a href="#acerca">Acerca</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro container" aria-labelledby="titulo">
+        <h1 id="titulo">Escribí, y miralo deletreado en <em>señas</em>.</h1>
+        <p class="lede">Cada letra que tipeás o dictás aparece al instante con su seña del <strong>Alfabeto Manual Argentino</strong> oficial (CAS&nbsp;·&nbsp;2022).</p>
+      </section>
+
+      <!-- ===================== TRADUCTOR ===================== -->
+      <section id="traductor" class="container translator" aria-label="Traductor">
+        <div class="panel panel-input">
+          <div class="panel-head">
+            <label for="input-text" class="panel-title">Texto</label>
+            <span id="char-count" class="muted small" aria-live="polite">0 señas</span>
+          </div>
+          <textarea id="input-text" class="input-text" rows="5" spellcheck="false" autocomplete="off" placeholder="Escribí acá… por ejemplo: Hola, ¿cómo estás?"></textarea>
+
+          <div class="toolbar">
+            <button id="btn-mic" class="btn btn-mic" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+              <span class="btn-label">Dictar</span>
+            </button>
+            <button id="btn-clear" class="btn btn-ghost" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+              <span class="btn-label">Borrar</span>
+            </button>
+            <button id="btn-share" class="btn btn-ghost" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+              <span class="btn-label">Copiar enlace</span>
+            </button>
+            <fieldset class="segmented" aria-label="Variante de la letra V">
+              <legend class="sr-only">Variante de la letra V</legend>
+              <span class="segmented-label" aria-hidden="true">V</span>
+              <input type="radio" name="vvar" id="vvar-1" value="1" checked /><label for="vvar-1" title="Variante 1">1</label>
+              <input type="radio" name="vvar" id="vvar-2" value="2" /><label for="vvar-2" title="Variante 2 (regional)">2</label>
+            </fieldset>
+          </div>
+
+          <div class="examples" aria-label="Ejemplos">
+            <span class="muted small">Probá:</span>
+            <button class="chip" type="button" data-example="Hola, ¿cómo estás?">Hola, ¿cómo estás?</button>
+            <button class="chip" type="button" data-example="Buenos días Argentina">Buenos días Argentina</button>
+            <button class="chip" type="button" data-example="Ñandú y chocolate">Ñandú y chocolate</button>
+            <button class="chip" type="button" data-example="Me llamo Valentina">Me llamo Valentina</button>
+          </div>
+          <p id="mic-status" class="mic-status small" role="status" hidden></p>
+        </div>
+
+        <div class="panel panel-stage" aria-label="Seña actual">
+          <div class="stage" id="stage">
+            <div class="stage-card" id="stage-card" data-state="empty">
+              <img id="stage-img" class="stage-img" alt="" width="360" height="360" />
+              <div class="stage-raw" id="stage-raw" aria-hidden="true"></div>
+              <div class="stage-empty" id="stage-empty">
+                <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 54V34a3 3 0 0 1 6 0v-4V16a3 3 0 0 1 6 0v14-10a3 3 0 0 1 6 0v14l1.6-2.8a3 3 0 0 1 5.2 3L44 46a10 10 0 0 1-8.7 8H24z"/></svg>
+                <span>La seña aparece acá</span>
+              </div>
+            </div>
+            <div class="stage-meta">
+              <span class="stage-letter" id="stage-letter" aria-live="polite">—</span>
+              <span class="stage-tags" id="stage-tags"></span>
+            </div>
+          </div>
+
+          <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+
+          <div class="controls">
+            <button id="btn-prev" class="icon-btn" type="button" aria-label="Seña anterior">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
+            <button id="btn-play" class="icon-btn icon-btn-primary" type="button" aria-label="Reproducir deletreo">
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3v14H8zM13 5h3v14h-3z"/></svg>
+            </button>
+            <button id="btn-next" class="icon-btn" type="button" aria-label="Seña siguiente">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+            </button>
+            <label class="speed" for="speed">
+              <span class="small muted">Velocidad</span>
+              <input id="speed" type="range" min="0.5" max="3" step="0.25" value="1.25" />
+              <output id="speed-out" for="speed" class="small">1,25 l/s</output>
+            </label>
+          </div>
+
+          <p class="readout" id="readout" aria-hidden="true"></p>
+        </div>
+
+        <div class="panel panel-strip">
+          <div class="panel-head">
+            <h2 class="panel-title">Deletreo completo</h2>
+            <span class="muted small">Tocá una seña para verla en grande</span>
+          </div>
+          <div id="strip" class="strip" aria-live="polite" aria-label="Secuencia de señas"></div>
+        </div>
+      </section>
+
+      <!-- ===================== ALFABETO ===================== -->
+      <section id="alfabeto" class="container section" aria-labelledby="alfabeto-titulo">
+        <div class="section-head">
+          <h2 id="alfabeto-titulo">Alfabeto Manual Argentino</h2>
+          <p class="muted">28 señas consensuadas a nivel nacional por el Departamento de LSA de la Confederación Argentina de Sordos con asociaciones de todo el país.</p>
+          <button class="btn btn-ghost" id="chart-open" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM13 13h3v3h-3z"/></svg>
+            <span class="btn-label">Ver lámina oficial</span>
+          </button>
+        </div>
+        <div id="alphabet-grid" class="alphabet-grid"></div>
+      </section>
+
+      <!-- ===================== CONTEXTO ===================== -->
+      <section id="contexto" class="container section" aria-labelledby="contexto-titulo">
+        <div class="section-head">
+          <h2 id="contexto-titulo">LSA en contexto</h2>
+          <p class="muted">Transmisiones de la TV abierta y noticieros con intérprete de Lengua de Señas Argentina. El deletreo es solo una parte de la lengua: acá podés ver cómo se usa en la práctica.</p>
+        </div>
+        <div id="video-grid" class="video-grid"></div>
+      </section>
+
+      <!-- ===================== ACERCA ===================== -->
+      <section id="acerca" class="container section about" aria-labelledby="acerca-titulo">
+        <h2 id="acerca-titulo">Acerca de esta herramienta</h2>
+        <div class="about-cols">
+          <div>
+            <h3>Qué hace</h3>
+            <p>Convierte texto en español a la secuencia de señas del alfabeto manual (dactilológico). Las tildes no cambian la seña, la <strong>Ñ</strong> tiene seña propia, y el dígrafo <strong>CH</strong> usa la seña específica de la lámina. <strong>LL</strong> y <strong>RR</strong> se deletrean con letras dobles. Los números y signos se muestran como texto.</p>
+          </div>
+          <div>
+            <h3>Qué no hace</h3>
+            <p>Deletrear no es traducir a la <strong>Lengua de Señas Argentina</strong>: la LSA es una lengua completa, con gramática y vocabulario propios. Las personas sordas usan el deletreo sobre todo para nombres propios y palabras sin seña. Para comunicarte de verdad, aprendé LSA con la comunidad sorda.</p>
+          </div>
+          <div>
+            <h3>Fuente</h3>
+            <p>Ilustraciones: <a href="https://cas.org.ar/alfabeto-manual-argentino/" target="_blank" rel="noopener">Alfabeto Manual Argentino</a>, Departamento de LSA de la <strong>Confederación Argentina de Sordos (CAS)</strong>, 2022, proyecto Señario. Se reproducen con fines educativos y con atribución.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Señas: © CAS · Dpto. de LSA · Señario (2022)</span>
+        <span class="muted">Atajos: <kbd>Espacio</kbd> reproduce · <kbd>←</kbd><kbd>→</kbd> navegan (fuera del cuadro de texto)</span>
+      </div>
+    </footer>
+
+    <dialog id="sign-dialog" class="sign-dialog" aria-labelledby="dialog-letter">
+      <form method="dialog" class="dialog-close-form">
+        <button class="icon-btn" aria-label="Cerrar" value="close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </form>
+      <div class="dialog-body">
+        <div class="dialog-imgs" id="dialog-imgs"></div>
+        <div class="dialog-info">
+          <span class="dialog-letter" id="dialog-letter"></span>
+          <ul class="dialog-facts" id="dialog-facts"></ul>
+          <button id="dialog-use" class="btn" type="button">Agregar al texto</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="chart-dialog" class="sign-dialog chart-dialog" aria-label="Lámina oficial del Alfabeto Manual Argentino">
+      <form method="dialog" class="dialog-close-form">
+        <button class="icon-btn" aria-label="Cerrar" value="close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </form>
+      <img id="chart-img" class="chart-img" alt="Lámina oficial del Alfabeto Manual Argentino, CAS 2022" width="724" height="1024" />
+      <p class="chart-caption small muted">Confederación Argentina de Sordos · Departamento de LSA · Señario (2022) · <a id="chart-download" download="alfabeto-manual-argentino-cas.webp">Descargar</a> · <a href="https://cas.org.ar/alfabeto-manual-argentino/" target="_blank" rel="noopener">cas.org.ar</a></p>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

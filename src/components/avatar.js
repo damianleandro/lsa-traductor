@@ -8,7 +8,7 @@
  *  - Reproducción de secuencias .pose.json extraídas con scripts/extract_poses.py
  *  - Espejo en vivo desde cámara para entrenamiento guiado por personas sordas
  */
-import { interpolatePoseFrames, retargetPoseFrame } from '../lib/poseRetarget.js';
+import { interpolatePoseFrames, retargetPoseFrame, RIG, WRIST_ORDER } from '../lib/poseRetarget.js';
 
 const HANDSHAPES = {
   open:   [0.12, 0.08, 0.08, 0.08, 0.08],
@@ -34,6 +34,7 @@ const LETTER_HANDSHAPE = {
 };
 
 const REST_POSE = {
+  torso: [0, 0, 0],
   head: [0, 0, 0],
   rShoulder: [0.18, 0.05, -0.14],
   rElbow: [-0.45, 0, 0.1],
@@ -391,28 +392,274 @@ function evalLetterPose(key, t) {
   };
 }
 
-/** Retargeting simple de frames .pose.json (MediaPipe) a ángulos del avatar. */
-function evalPoseFrames(frames, t) {
-  if (!frames?.length) return REST_POSE;
-  const idx = Math.min(frames.length - 1, Math.floor(t * frames.length));
-  const f = frames[idx];
-  const rw = f?.rw ?? [0.25, -0.1, -0.25];
-  const lw = f?.lw ?? [-0.25, -0.1, -0.25];
+const lerp = (a, b, k) => a + (b - a) * k;
+
+/** Separación de dedos por configuración (0 = juntos, 1 = abiertos). */
+const HANDSHAPE_SPREAD = {
+  open: 0.7, fist: 0, point: 0, peace: 0.85, thumb: 0, cup: 0.25, pinch: 0.1,
+  flat: 0.05, ok: 0.5, lshape: 0.2, horns: 0.6,
+};
+
+/** Expresión facial gramatical (string) → blendshapes numéricos equivalentes. */
+const FACE_PRESETS = {
+  neutral: { brow: 0, frown: 0, jaw: 0, smile: 0.1, pucker: 0, puff: 0 },
+  smile: { brow: 0.15, frown: 0, jaw: 0.1, smile: 0.75, pucker: 0, puff: 0 },
+  question: { brow: 0.95, frown: 0, jaw: 0.15, smile: 0, pucker: 0, puff: 0 },
+  polite: { brow: 0.25, frown: 0, jaw: 0, smile: 0.35, pucker: 0, puff: 0 },
+  frown: { brow: 0, frown: 0.85, jaw: 0, smile: 0, pucker: 0.1, puff: 0 },
+  open: { brow: 0.2, frown: 0, jaw: 0.7, smile: 0, pucker: 0, puff: 0 },
+};
+
+/**
+ * Construye el humanoide articulado (sin renderer, testeable en Node con Three.js).
+ * Jerarquía: root → spine (columna: torso, cuello, cabeza, hombros) → shoulder → elbow → wrist → dedos.
+ * Las medidas coinciden con RIG de poseRetarget.js (verificado por tests).
+ */
+export function buildHumanoidRig(THREE) {
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xe6b593, roughness: 0.58, metalness: 0.02 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color: 0x1b4b7a, roughness: 0.72 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x23324a, roughness: 0.8 });
+  const collarMat = new THREE.MeshStandardMaterial({ color: 0x3ba6dc, roughness: 0.6 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x262120, roughness: 0.82 });
+  const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 });
+  const irisMat = new THREE.MeshStandardMaterial({ color: 0x1f2d3d, roughness: 0.2 });
+  const lipMat = new THREE.MeshStandardMaterial({ color: 0xc27768, roughness: 0.5 });
+  const mouthInnerMat = new THREE.MeshStandardMaterial({ color: 0x5a2024, roughness: 0.7 });
+
+  const root = new THREE.Group();
+
+  // Pelvis fija (ancla visual de la columna)
+  const pelvis = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.12, 8, 18), pantsMat);
+  pelvis.position.set(0, 0.5, 0);
+  pelvis.scale.set(1.3, 1, 0.78);
+  root.add(pelvis);
+
+  // Columna: todo el tronco superior rota desde la cintura
+  const spine = new THREE.Group();
+  spine.position.set(...RIG.spinePivot);
+  root.add(spine);
+
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.44, 10, 20), shirtMat);
+  torso.position.set(0, 0.18, 0);
+  torso.scale.set(1.18, 1, 0.72);
+  spine.add(torso);
+
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.028, 10, 24), collarMat);
+  collar.rotation.x = Math.PI / 2;
+  collar.position.set(0, 0.54, 0.01);
+  spine.add(collar);
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.078, 0.14, 16), skinMat);
+  neck.position.set(0, 0.6, 0);
+  spine.add(neck);
+
+  const headPivot = new THREE.Group();
+  headPivot.position.set(...RIG.headPivot);
+  spine.add(headPivot);
+
+  const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.165, 28, 24), skinMat);
+  headMesh.scale.set(0.92, 1.08, 0.96);
+  headMesh.position.set(0, 0.14, 0);
+  headPivot.add(headMesh);
+
+  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.174, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.48), hairMat);
+  hairCap.scale.set(0.96, 1.04, 1.0);
+  hairCap.position.set(0, 0.178, -0.018);
+  headPivot.add(hairCap);
+
+  for (const side of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 12), skinMat);
+    ear.scale.set(0.55, 1, 0.75);
+    ear.position.set(side * 0.152, 0.135, -0.01);
+    headPivot.add(ear);
+  }
+
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.048, 10), skinMat);
+  nose.position.set(0, 0.125, 0.162);
+  nose.rotation.x = Math.PI * 0.12;
+  headPivot.add(nose);
+
+  // Ojos (índice 0 = ojo derecho del personaje, 1 = izquierdo) y cejas expresivas
+  const eyes = [];
+  const brows = [];
+  for (const side of [-1, 1]) {
+    const eyeGroup = new THREE.Group();
+    eyeGroup.position.set(side * 0.056, 0.165, 0.138);
+    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.021, 12, 12), eyeWhiteMat);
+    sclera.scale.set(1.1, 0.85, 0.6);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 10), irisMat);
+    pupil.position.set(0, 0, 0.011);
+    eyeGroup.add(sclera, pupil);
+    headPivot.add(eyeGroup);
+    eyes.push(eyeGroup);
+
+    const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.007, 0.034, 4, 8), hairMat);
+    brow.rotation.z = Math.PI / 2;
+    brow.position.set(side * 0.056, 0.205, 0.145);
+    brow.userData.side = side;
+    headPivot.add(brow);
+    brows.push(brow);
+  }
+
+  // Boca: labio (arco) + interior que se abre con la mandíbula
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.0065, 8, 16, Math.PI), lipMat);
+  mouth.position.set(0, 0.078, 0.148);
+  mouth.rotation.z = Math.PI;
+  headPivot.add(mouth);
+  const mouthInner = new THREE.Mesh(new THREE.SphereGeometry(0.022, 14, 10), mouthInnerMat);
+  mouthInner.position.set(0, 0.072, 0.146);
+  mouthInner.scale.set(1, 0.05, 0.4);
+  headPivot.add(mouthInner);
+
+  // Brazo + mano anatómica de 5 dedos
+  const buildArm = (side) => {
+    // side: -1 = brazo derecho del personaje (a la izquierda en pantalla), +1 = brazo izquierdo
+    const shoulder = new THREE.Group();
+    shoulder.position.set(side * RIG.shoulderOffset, RIG.shoulderHeight, 0);
+    spine.add(shoulder);
+
+    shoulder.add(new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 14), shirtMat));
+
+    const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.22, 8, 14), shirtMat);
+    upperArm.position.set(0, -0.15, 0);
+    shoulder.add(upperArm);
+
+    const elbow = new THREE.Group();
+    elbow.position.set(0, -RIG.upperArm, 0);
+    shoulder.add(elbow);
+    elbow.add(new THREE.Mesh(new THREE.SphereGeometry(0.047, 12, 12), skinMat));
+
+    const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.042, 0.21, 8, 14), skinMat);
+    forearm.position.set(0, -0.14, 0);
+    elbow.add(forearm);
+
+    const wrist = new THREE.Group();
+    wrist.position.set(0, -RIG.forearm, 0);
+    wrist.rotation.order = WRIST_ORDER;
+    elbow.add(wrist);
+
+    const palm = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.095, 0.032), skinMat);
+    palm.position.set(0, -0.048, 0);
+    wrist.add(palm);
+    // Marca sutil en la palma para distinguir palma/dorso
+    const palmPad = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), new THREE.MeshStandardMaterial({ color: 0xf0c2a4, roughness: 0.6 }));
+    palmPad.scale.set(1.2, 1, 0.25);
+    palmPad.position.set(0, -0.05, 0.016);
+    wrist.add(palmPad);
+
+    const fingers = [];
+    // 0 = pulgar, 1..4 = índice, medio, anular, meñique.
+    // Con la palma hacia +Z, el pulgar queda del lado EXTERNO (side·X), como en una mano real.
+    const specs = [
+      { x: side * 0.052, y: -0.045, len: 0.048, r: 0.011, thumb: true },
+      { x: side * 0.031, y: -0.095, len: 0.068, r: 0.0095 },
+      { x: side * 0.008, y: -0.098, len: 0.074, r: 0.0095 },
+      { x: -side * 0.015, y: -0.095, len: 0.068, r: 0.009 },
+      { x: -side * 0.036, y: -0.090, len: 0.056, r: 0.0085 },
+    ];
+    for (const sp of specs) {
+      const base = new THREE.Group();
+      base.position.set(sp.x, sp.y, 0.004);
+      if (sp.thumb) base.rotation.z = side * 0.55;
+      const p1 = new THREE.Mesh(new THREE.CapsuleGeometry(sp.r, sp.len * 0.5, 4, 8), skinMat);
+      p1.position.set(0, -sp.len * 0.35, 0);
+      base.add(p1);
+
+      const tip = new THREE.Group();
+      tip.position.set(0, -sp.len * 0.62, 0);
+      const p2 = new THREE.Mesh(new THREE.CapsuleGeometry(sp.r * 0.88, sp.len * 0.38, 4, 8), skinMat);
+      p2.position.set(0, -sp.len * 0.24, 0);
+      tip.add(p2);
+      base.add(tip);
+
+      wrist.add(base);
+      fingers.push({ base, tip, thumb: Boolean(sp.thumb) });
+    }
+    return { side, shoulder, elbow, wrist, fingers };
+  };
+
+  const rightArm = buildArm(-1);
+  const leftArm = buildArm(1);
+
   return {
-    head: f?.head ?? [0, 0, 0],
-    rShoulder: [-0.85 - rw[1] * 0.7, Math.max(-0.5, Math.min(0.6, -rw[0] * 0.9)), -0.25],
-    rElbow: [-1.25 - Math.max(0, rw[2]) * 0.5, 0, 0.15],
-    rWrist: [0, 0, 0],
-    rHand: f?.rHand ?? 'open',
-    lShoulder: [-0.85 - lw[1] * 0.7, Math.max(-0.6, Math.min(0.5, -lw[0] * 0.9)), 0.25],
-    lElbow: [-1.25 - Math.max(0, lw[2]) * 0.5, 0, -0.15],
-    lWrist: [0, 0, 0],
-    lHand: f?.lHand ?? 'open',
-    face: f?.face ?? 'neutral',
+    root, spine, headPivot, eyes, brows, mouth, mouthInner, rightArm, leftArm,
+    faceState: { brow: 0, frown: 0, jaw: 0, smile: 0.1, pucker: 0, puff: 0 },
+    _e: new THREE.Euler(),
+    _q: new THREE.Quaternion(),
   };
 }
 
-const lerp = (a, b, k) => a + (b - a) * k;
+function rotateTowards(rig, obj, e, k, order = 'XYZ') {
+  if (!e) return;
+  rig._e.set(e[0] ?? 0, e[1] ?? 0, e[2] ?? 0, order);
+  rig._q.setFromEuler(rig._e);
+  if (k >= 1) obj.quaternion.copy(rig._q);
+  else obj.quaternion.slerp(rig._q, k);
+}
+
+/**
+ * Aplica una pose (ángulos articulares) al rig con suavizado `k` en [0..1] (1 = inmediato).
+ * Usa interpolación esférica de cuaterniones para evitar saltos de Euler.
+ */
+export function applyPoseToRig(rig, pose, k = 1) {
+  rotateTowards(rig, rig.spine, pose.torso ?? [0, 0, 0], k);
+  rotateTowards(rig, rig.headPivot, pose.head ?? [0, 0, 0], k);
+
+  const applyArm = (arm, sh, el, wr, handKey, fingerCurls, spreadVal) => {
+    rotateTowards(rig, arm.shoulder, sh, k);
+    rotateTowards(rig, arm.elbow, el, k);
+    rotateTowards(rig, arm.wrist, wr ?? [0, 0, 0], k, WRIST_ORDER);
+
+    const curls = Array.isArray(fingerCurls) ? fingerCurls : (HANDSHAPES[handKey] ?? HANDSHAPES.open);
+    const spread = typeof spreadVal === 'number' ? spreadVal : (HANDSHAPE_SPREAD[handKey] ?? 0.2);
+    const s = arm.side;
+    const splay = [0, s * 0.26, s * 0.08, -s * 0.08, -s * 0.24];
+    arm.fingers.forEach((f, idx) => {
+      const c = curls[idx] ?? 0.1;
+      if (f.thumb) {
+        // El pulgar se cierra cruzando la palma (hacia adentro y hacia la palma)
+        f.base.rotation.x = lerp(f.base.rotation.x, -c * 0.55, k);
+        f.base.rotation.z = lerp(f.base.rotation.z, s * (0.6 - c * 0.45), k);
+        f.tip.rotation.x = lerp(f.tip.rotation.x, -c * 0.6, k);
+      } else {
+        f.base.rotation.x = lerp(f.base.rotation.x, -c * 0.78, k);
+        f.base.rotation.z = lerp(f.base.rotation.z, splay[idx] * spread * Math.max(0, 1 - c * 0.6), k);
+        f.tip.rotation.x = lerp(f.tip.rotation.x, -c * 0.7, k);
+      }
+    });
+  };
+
+  applyArm(rig.rightArm, pose.rShoulder, pose.rElbow, pose.rWrist, pose.rHand, pose.rFingers, pose.rSpread);
+  applyArm(rig.leftArm, pose.lShoulder, pose.lElbow, pose.lWrist, pose.lHand, pose.lFingers, pose.lSpread);
+
+  // Rostro: blendshapes capturados (cámara) o expresión gramatical del preset
+  const target = pose.faceBs ?? FACE_PRESETS[pose.face] ?? FACE_PRESETS.neutral;
+  const fs = rig.faceState;
+  for (const key of Object.keys(fs)) fs[key] = lerp(fs[key], target[key] ?? 0, k);
+
+  rig.brows.forEach((b) => {
+    const side = b.userData.side;
+    b.position.y = 0.205 + fs.brow * 0.02 - fs.frown * 0.008;
+    // Ceño: extremo interno hacia abajo; pregunta: cejas arqueadas
+    b.rotation.z = Math.PI / 2 + side * (fs.frown * 0.35 - fs.brow * 0.12);
+  });
+  const smile = fs.smile - fs.frown * 0.6;
+  rig.mouth.rotation.z = smile >= -0.05 ? Math.PI : 0; // arco hacia arriba = sonrisa, invertido = enojo/tristeza
+  rig.mouth.scale.x = 0.85 + Math.abs(smile) * 0.4 - fs.pucker * 0.35;
+  rig.mouth.scale.y = 0.45 + Math.abs(smile) * 0.8;
+  rig.mouth.position.y = 0.078 - fs.jaw * 0.012;
+  rig.mouthInner.scale.y = 0.05 + fs.jaw * 0.85;
+  rig.mouthInner.scale.x = 1 - fs.pucker * 0.4;
+
+  if (pose.faceBs && (pose.faceBs.blinkL != null || pose.faceBs.blinkR != null)) {
+    // Parpadeo capturado: ojo izquierdo de la persona → ojo izquierdo del humanoide
+    rig.eyes[1].scale.y = Math.max(0.08, 1 - (pose.faceBs.blinkL ?? 0));
+    rig.eyes[0].scale.y = Math.max(0.08, 1 - (pose.faceBs.blinkR ?? 0));
+    rig.capturedBlink = true;
+  } else {
+    rig.capturedBlink = false;
+  }
+}
 
 export class HumanoidAvatar {
   constructor(container) {
@@ -429,6 +676,7 @@ export class HumanoidAvatar {
     this.orbitYaw = 0;
     this.blinkTimer = 0;
     this.nextBlink = 2.6;
+    this.lastPose = null;
   }
 
   async init() {
@@ -453,11 +701,13 @@ export class HumanoidAvatar {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 30);
-    camera.position.set(0, 1.38, 2.35);
-    camera.lookAt(0, 1.18, 0);
+    camera.position.set(0, 1.3, 2.55);
+    camera.lookAt(0, 1.12, 0);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+    // En celulares se limita la densidad de píxeles para cuidar batería y fluidez
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
     renderer.setSize(w, h);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -465,8 +715,7 @@ export class HumanoidAvatar {
     this.container.appendChild(renderer.domElement);
 
     // Iluminación cálida de estudio (3 puntos)
-    const hemi = new THREE.HemisphereLight(0xf8fbff, 0xd9cbb8, 1.15);
-    scene.add(hemi);
+    scene.add(new THREE.HemisphereLight(0xf8fbff, 0xd9cbb8, 1.15));
     const key = new THREE.DirectionalLight(0xfff9f0, 1.35);
     key.position.set(1.8, 2.8, 2.6);
     scene.add(key);
@@ -474,165 +723,21 @@ export class HumanoidAvatar {
     rim.position.set(-2.2, 1.8, -1.6);
     scene.add(rim);
 
-    // Materiales estilizados de humanoide amigable
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xe6b593, roughness: 0.58, metalness: 0.02 });
-    const shirtMat = new THREE.MeshStandardMaterial({ color: 0x1b4b7a, roughness: 0.72 });
-    const collarMat = new THREE.MeshStandardMaterial({ color: 0x3ba6dc, roughness: 0.6 });
-    const hairMat = new THREE.MeshStandardMaterial({ color: 0x262120, roughness: 0.82 });
-    const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 });
-    const irisMat = new THREE.MeshStandardMaterial({ color: 0x1f2d3d, roughness: 0.2 });
-    const lipMat = new THREE.MeshStandardMaterial({ color: 0xc27768, roughness: 0.5 });
-
-    const root = new THREE.Group();
-    scene.add(root);
-
-    // Torso y hombros
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.44, 10, 20), shirtMat);
-    torso.position.set(0, 0.88, 0);
-    torso.scale.set(1.18, 1, 0.72);
-    root.add(torso);
-
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.028, 10, 24), collarMat);
-    collar.rotation.x = Math.PI / 2;
-    collar.position.set(0, 1.24, 0.01);
-    root.add(collar);
-
-    // Cuello y cabeza
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.078, 0.14, 16), skinMat);
-    neck.position.set(0, 1.3, 0);
-    root.add(neck);
-
-    const headPivot = new THREE.Group();
-    headPivot.position.set(0, 1.36, 0);
-    root.add(headPivot);
-
-    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.165, 24, 24), skinMat);
-    headMesh.scale.set(0.92, 1.08, 0.96);
-    headMesh.position.set(0, 0.14, 0);
-    headPivot.add(headMesh);
-
-    // Cabello estilizado
-    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.174, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
-    hairCap.scale.set(0.95, 1.06, 1.0);
-    hairCap.position.set(0, 0.155, -0.015);
-    headPivot.add(hairCap);
-
-    // Orejas
-    for (const side of [-1, 1]) {
-      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 12), skinMat);
-      ear.scale.set(0.55, 1, 0.75);
-      ear.position.set(side * 0.152, 0.135, -0.01);
-      headPivot.add(ear);
-    }
-
-    // Nariz
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.048, 10), skinMat);
-    nose.position.set(0, 0.125, 0.162);
-    nose.rotation.x = Math.PI * 0.12;
-    headPivot.add(nose);
-
-    // Ojos y cejas expresivas
-    const eyes = [];
-    const brows = [];
-    for (const side of [-1, 1]) {
-      const eyeGroup = new THREE.Group();
-      eyeGroup.position.set(side * 0.056, 0.165, 0.138);
-      const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.021, 12, 12), eyeWhiteMat);
-      sclera.scale.set(1.1, 0.85, 0.6);
-      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 10), irisMat);
-      pupil.position.set(0, 0, 0.011);
-      eyeGroup.add(sclera, pupil);
-      headPivot.add(eyeGroup);
-      eyes.push(eyeGroup);
-
-      const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.007, 0.034, 4, 8), hairMat);
-      brow.rotation.z = Math.PI / 2;
-      brow.position.set(side * 0.056, 0.205, 0.145);
-      headPivot.add(brow);
-      brows.push(brow);
-    }
-
-    // Boca expresiva
-    const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.0065, 8, 16, Math.PI), lipMat);
-    mouth.position.set(0, 0.078, 0.148);
-    mouth.rotation.z = Math.PI;
-    headPivot.add(mouth);
-
-    // Constructor de brazo + mano de 5 dedos articulados
-    const buildArm = (side) => {
-      // side: -1 = brazo derecho del personaje (a la izquierda en pantalla), +1 = brazo izquierdo
-      const shoulder = new THREE.Group();
-      shoulder.position.set(side * 0.29, 1.18, 0);
-      root.add(shoulder);
-
-      const shoulderCap = new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 14), shirtMat);
-      shoulder.add(shoulderCap);
-
-      const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.22, 8, 14), shirtMat);
-      upperArm.position.set(0, -0.15, 0);
-      shoulder.add(upperArm);
-
-      const elbow = new THREE.Group();
-      elbow.position.set(0, -0.30, 0);
-      shoulder.add(elbow);
-
-      const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.042, 0.21, 8, 14), skinMat);
-      forearm.position.set(0, -0.14, 0);
-      elbow.add(forearm);
-
-      const wrist = new THREE.Group();
-      wrist.position.set(0, -0.28, 0);
-      elbow.add(wrist);
-
-      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.095, 0.032), skinMat);
-      palm.position.set(0, -0.048, 0);
-      wrist.add(palm);
-
-      const fingers = [];
-      // 0 = pulgar, 1..4 = índice, medio, anular, meñique
-      const specs = [
-        { x: -side * 0.052, y: -0.045, len: 0.048, r: 0.011, thumb: true },
-        { x: -side * 0.031, y: -0.095, len: 0.068, r: 0.0095 },
-        { x: -side * 0.008, y: -0.098, len: 0.074, r: 0.0095 },
-        { x: side * 0.015,  y: -0.095, len: 0.068, r: 0.009 },
-        { x: side * 0.036,  y: -0.090, len: 0.056, r: 0.0085 },
-      ];
-      for (const sp of specs) {
-        const base = new THREE.Group();
-        base.position.set(sp.x, sp.y, 0.004);
-        if (sp.thumb) base.rotation.z = -side * 0.55;
-        const p1 = new THREE.Mesh(new THREE.CapsuleGeometry(sp.r, sp.len * 0.5, 4, 8), skinMat);
-        p1.position.set(0, -sp.len * 0.35, 0);
-        base.add(p1);
-
-        const tip = new THREE.Group();
-        tip.position.set(0, -sp.len * 0.62, 0);
-        const p2 = new THREE.Mesh(new THREE.CapsuleGeometry(sp.r * 0.88, sp.len * 0.38, 4, 8), skinMat);
-        p2.position.set(0, -sp.len * 0.24, 0);
-        tip.add(p2);
-        base.add(tip);
-
-        wrist.add(base);
-        fingers.push({ base, tip, thumb: Boolean(sp.thumb) });
-      }
-
-      return { shoulder, elbow, wrist, fingers };
-    };
-
-    const rightArm = buildArm(-1);
-    const leftArm = buildArm(1);
+    const rig = buildHumanoidRig(THREE);
+    scene.add(rig.root);
 
     this.scene = scene;
     this.camera = camera;
     this.renderer = renderer;
-    this.rig = { root, headPivot, eyes, brows, mouth, rightArm, leftArm };
+    this.rig = rig;
 
-    // Rotación interactiva suave al arrastrar
+    // Rotación interactiva suave al arrastrar (mouse o dedo)
     let dragging = false;
     let startX = 0;
     let startYaw = 0;
     const dom = renderer.domElement;
     dom.style.cursor = 'grab';
+    dom.style.touchAction = 'pan-y';
     dom.addEventListener('pointerdown', (e) => {
       dragging = true;
       startX = e.clientX;
@@ -647,8 +752,8 @@ export class HumanoidAvatar {
     const endDrag = () => { dragging = false; dom.style.cursor = 'grab'; };
     dom.addEventListener('pointerup', endDrag);
     dom.addEventListener('pointercancel', endDrag);
+    dom.addEventListener('dblclick', () => { this.orbitYaw = 0; });
 
-    // Resize responsive
     if (typeof ResizeObserver !== 'undefined') {
       this.ro = new ResizeObserver(() => this.resize());
       this.ro.observe(this.container);
@@ -710,42 +815,9 @@ export class HumanoidAvatar {
     this.activeClip = { kind: 'frames', frames, duration: Math.max(0.5, duration) };
   }
 
-  #applyPose(pose, dt) {
-    const k = Math.min(1, dt * 13);
-    const { headPivot, brows, mouth, rightArm, leftArm } = this.rig;
-
-    headPivot.rotation.x = lerp(headPivot.rotation.x, pose.head[0], k);
-    headPivot.rotation.y = lerp(headPivot.rotation.y, pose.head[1], k);
-    headPivot.rotation.z = lerp(headPivot.rotation.z, pose.head[2], k);
-
-    const applyArm = (arm, sh, el, wr, handKey, fingerCurls) => {
-      arm.shoulder.rotation.x = lerp(arm.shoulder.rotation.x, sh[0], k);
-      arm.shoulder.rotation.y = lerp(arm.shoulder.rotation.y, sh[1], k);
-      arm.shoulder.rotation.z = lerp(arm.shoulder.rotation.z, sh[2], k);
-      arm.elbow.rotation.x = lerp(arm.elbow.rotation.x, el[0], k);
-      arm.elbow.rotation.y = lerp(arm.elbow.rotation.y, el[1], k);
-      arm.elbow.rotation.z = lerp(arm.elbow.rotation.z, el[2], k);
-      arm.wrist.rotation.x = lerp(arm.wrist.rotation.x, wr[0], k);
-      arm.wrist.rotation.y = lerp(arm.wrist.rotation.y, wr[1], k);
-      arm.wrist.rotation.z = lerp(arm.wrist.rotation.z, wr[2], k);
-
-      const curls = Array.isArray(fingerCurls) ? fingerCurls : (HANDSHAPES[handKey] ?? HANDSHAPES.open);
-      arm.fingers.forEach((f, idx) => {
-        const c = curls[idx] ?? 0.1;
-        f.base.rotation.x = lerp(f.base.rotation.x, -c * 0.72, k);
-        f.tip.rotation.x = lerp(f.tip.rotation.x, -c * 0.65, k);
-      });
-    };
-
-    applyArm(rightArm, pose.rShoulder, pose.rElbow, pose.rWrist, pose.rHand, pose.rFingers);
-    applyArm(leftArm, pose.lShoulder, pose.lElbow, pose.lWrist, pose.lHand, pose.lFingers);
-
-    // Expresiones faciales (cejas + boca)
-    const browY = pose.face === 'question' ? 0.222 : pose.face === 'smile' ? 0.211 : 0.205;
-    brows.forEach((b) => { b.position.y = lerp(b.position.y, browY, k); });
-    const smileScale = pose.face === 'smile' ? 1.18 : pose.face === 'question' ? 0.65 : 0.9;
-    mouth.scale.x = lerp(mouth.scale.x, smileScale, k);
-    mouth.scale.y = lerp(mouth.scale.y, pose.face === 'smile' ? 1.15 : 0.55, k);
+  /** Última pose aplicada (para diagnóstico/pruebas). */
+  getCurrentPose() {
+    return this.lastPose;
   }
 
   #startLoop() {
@@ -766,24 +838,32 @@ export class HumanoidAvatar {
         else if (this.activeClip.kind === 'letter') pose = evalLetterPose(this.activeClip.key, t);
         else pose = evalPreset(this.activeClip.preset, t);
       } else {
-        // Respiración suave en reposo
+        // Respiración suave en reposo (hombros y columna)
         const breath = Math.sin(now * 0.0018) * 0.025;
-        pose = { ...REST_POSE, rShoulder: [0.18 + breath, 0.05, -0.14], lShoulder: [0.18 + breath, -0.05, 0.14] };
+        pose = {
+          ...REST_POSE,
+          torso: [breath * 0.4, 0, 0],
+          rShoulder: [0.18 + breath, 0.05, -0.14],
+          lShoulder: [0.18 + breath, -0.05, 0.14],
+        };
       }
 
-      this.#applyPose(pose, dt);
+      this.lastPose = pose;
+      applyPoseToRig(this.rig, pose, Math.min(1, dt * 13));
       this.rig.root.rotation.y = lerp(this.rig.root.rotation.y, this.orbitYaw, Math.min(1, dt * 8));
 
-      // Parpadeo natural
-      this.blinkTimer += dt;
-      if (this.blinkTimer >= this.nextBlink) {
-        const phase = (this.blinkTimer - this.nextBlink) / 0.14;
-        const scaleY = phase < 0.5 ? 1 - phase * 1.9 : (phase - 0.5) * 1.9;
-        this.rig.eyes.forEach((e) => { e.scale.y = Math.max(0.08, Math.min(1, scaleY)); });
-        if (phase >= 1) {
-          this.rig.eyes.forEach((e) => { e.scale.y = 1; });
-          this.blinkTimer = 0;
-          this.nextBlink = 2.2 + Math.random() * 2.8;
+      // Parpadeo natural (si la cámara no está aportando el parpadeo real)
+      if (!this.rig.capturedBlink) {
+        this.blinkTimer += dt;
+        if (this.blinkTimer >= this.nextBlink) {
+          const phase = (this.blinkTimer - this.nextBlink) / 0.14;
+          const scaleY = phase < 0.5 ? 1 - phase * 1.9 : (phase - 0.5) * 1.9;
+          this.rig.eyes.forEach((e) => { e.scale.y = Math.max(0.08, Math.min(1, scaleY)); });
+          if (phase >= 1) {
+            this.rig.eyes.forEach((e) => { e.scale.y = 1; });
+            this.blinkTimer = 0;
+            this.nextBlink = 2.2 + Math.random() * 2.8;
+          }
         }
       }
 

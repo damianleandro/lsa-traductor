@@ -464,6 +464,8 @@ const teacherBot = initTeacherBot({
   btnProposeMy: $('#btn-propose-my-signs'),
   mirrorToggleEl: $('#teach-mirror'),
   countdownEl: $('#teach-countdown'),
+  diagnosticsEl: $('#teach-diagnostics'),
+  btnTestDemo: $('#btn-cam-demo'),
   statsEl: $('#teacher-stats'),
   getLexicon: () => state.lexicon,
   onLexiconChanged: async () => {
@@ -473,6 +475,63 @@ const teacherBot = initTeacherBot({
   },
   onToast: toast,
 });
+
+/* ---------------- Versión Móvil / Ordenador ---------------- */
+const VIEW_MODE_KEY = 'lsa-view-mode-v1';
+const mobileNavEl = $('#mobile-nav');
+
+function detectDefaultViewMode() {
+  const qp = new URLSearchParams(location.search).get('view');
+  if (qp === 'mobile' || qp === 'desktop') return qp;
+  try {
+    const saved = localStorage.getItem(VIEW_MODE_KEY);
+    if (saved === 'mobile' || saved === 'desktop') return saved;
+  } catch {}
+  return window.matchMedia('(max-width: 760px)').matches ? 'mobile' : 'desktop';
+}
+
+function applyViewMode(mode, { persist = false, notify = false } = {}) {
+  const m = mode === 'mobile' ? 'mobile' : 'desktop';
+  document.body.classList.toggle('view-mobile', m === 'mobile');
+  document.body.classList.toggle('view-desktop', m === 'desktop');
+  const radio = $(`#view-${m}`);
+  if (radio) radio.checked = true;
+  if (persist) {
+    try { localStorage.setItem(VIEW_MODE_KEY, m); } catch {}
+    const url = new URL(location.href);
+    url.searchParams.set('view', m);
+    history.replaceState(null, '', url);
+  }
+  requestAnimationFrame(() => avatar?.resize());
+  if (notify) toast(m === 'mobile' ? 'Versión móvil activada' : 'Versión ordenador activada');
+}
+
+document.querySelectorAll('input[name="view-mode"]').forEach((r) =>
+  r.addEventListener('change', () => applyViewMode(r.value, { persist: true, notify: true })),
+);
+
+if (mobileNavEl) {
+  const navLinks = [...mobileNavEl.querySelectorAll('a[data-nav-target]')];
+  const setActiveNav = (id) => {
+    navLinks.forEach((a) => a.classList.toggle('is-active', a.dataset.navTarget === id));
+  };
+  mobileNavEl.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-nav-target]');
+    if (a) setActiveNav(a.dataset.navTarget);
+  });
+  if (typeof IntersectionObserver !== 'undefined') {
+    const io = new IntersectionObserver((entries) => {
+      const visible = entries.filter((en) => en.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      if (visible[0]?.target?.id) setActiveNav(visible[0].target.id);
+    }, { rootMargin: '-20% 0px -55% 0px', threshold: [0.1, 0.4] });
+    navLinks.forEach((a) => {
+      const sec = document.getElementById(a.dataset.navTarget);
+      if (sec) io.observe(sec);
+    });
+  }
+}
+
+applyViewMode(detectDefaultViewMode(), { persist: false });
 
 /* ---------------- Inicio ---------------- */
 const preload = () => Object.values(SIGNS).forEach((s) => { const i = new Image(); i.src = s.img; });

@@ -681,5 +681,185 @@ img.is-broken { visibility: hidden; }
 .btn-success { background: hsl(152 60% 34%); border: 1px solid hsl(152 60% 34%); color: #fff; }
 .btn-success:hover:not(:disabled) { background: hsl(152 64% 26%); border-color: hsl(152 64% 26%); color: #fff; }
 
+/* ---------- Diagnóstico en vivo del Humanoide ---------- */
+.diag-box {
+  padding: .65rem .8rem;
+  border-radius: var(--radius-m);
+  background: var(--paper-50);
+  border: 1px solid var(--paper-200);
+  display: grid;
+  gap: .45rem;
+}
+.diag-pills { display: flex; flex-wrap: wrap; gap: .35rem; }
+.diag-pill {
+  font-size: .74rem; font-weight: 700;
+  padding: .18rem .55rem; border-radius: 999px;
+  background: var(--paper-100); color: var(--ink-500);
+  border: 1px solid var(--paper-200);
+}
+.diag-pill.is-ok {
+  background: hsl(152 62% 92%); color: hsl(152 62% 24%);
+  border-color: hsl(152 50% 70%);
+}
+.diag-metrics {
+  display: flex; flex-wrap: wrap; gap: .35rem .85rem;
+  color: var(--ink-700); font-variant-numeric: tabular-nums;
+}
+.diag-metrics strong { color: var(--ink-900); }
+
+/* ---------- Selector Versión Móvil / Ordenador ---------- */
+.view-switch { margin-left: .4rem; flex: none; }
+.view-switch label { padding: .38rem .65rem; font-size: .8rem; }
+
+/* ---------- Barra inferior fija (Versión Móvil) ---------- */
+.mobile-nav {
+  display: none;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+  background: hsl(42 45% 97% / .95);
+  backdrop-filter: saturate(1.4) blur(14px);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  border-top: 1px solid var(--paper-200);
+  padding: .35rem .4rem max(.45rem, env(safe-area-inset-bottom));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .15rem;
+  box-shadow: 0 -6px 24px hsl(214 50% 15% / .08);
+}
+.mobile-nav a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .18rem;
+  min-height: 46px; padding: .25rem .2rem; border-radius: 12px;
+  text-decoration: none; color: var(--ink-500); font-size: .7rem; font-weight: 700;
+  transition: background .18s, color .18s;
+}
+.mobile-nav a svg {
+  width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.mobile-nav a.is-active,
+.mobile-nav a:active {
+  background: var(--sky-100); color: var(--sky-900);
+}
+
+/* =========================================================
+   VERSIÓN MÓVIL DEDICADA (body.view-mobile)
+   ========================================================= */
+body.view-mobile {
+  padding-bottom: calc(5.2rem + env(safe-area-inset-bottom));
+}
+body.view-mobile .site-nav { display: none; }
+body.view-mobile .mobile-nav { display: grid; }
+body.view-mobile .container { width: min(100% - 1.25rem, 520px); }
+body.view-mobile .intro {
+  margin-inline: auto;
+  width: min(100% - 1.25rem, 520px);
+  padding-block: 1.15rem .85rem;
+}
+body.view-mobile .intro h1 { font-size: 1.75rem; line-height: 1.08; }
+body.view-mobile .lede { font-size: .95rem; margin-top: .55rem; }
+
+body.view-mobile .header-inner { padding-block: .5rem; gap: .5rem; }
+body.view-mobile .brand-mark { width: 32px; height: 32px; }
+body.view-mobile .brand-text { font-size: 1.05rem; }
+body.view-mobile .brand-sub { font-size: .66rem; }
+
+/* Traductor móvil: escenario arriba, entrada compacta abajo, controles táctiles */
+body.view-mobile .translator {
+  grid-template-columns: 1fr;
+  grid-template-areas: "stage" "input" "strip";
+  gap: .85rem;
+}
+body.view-mobile .panel {
+  border-radius: 20px;
+  padding: .9rem;
+}
+body.view-mobile .stage-mode-bar {
+  overflow-x: auto;
+  justify-content: flex-start;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: .15rem;
+}
+body.view-mobile .mode-segmented { margin: 0 auto; }
+body.view-mobile .mode-segmented label { padding: .48rem .72rem; font-size: .82rem; }
+body.view-mobile .stage-card { width: min(100%, 268px); }
+body.view-mobile .stage-meta { flex-direction: column; align-items: center; text-align: center; gap: .35rem; }
+body.view-mobile .stage-letter { font-size: 1.45rem; }
+body.view-mobile .stage-tags { justify-content: center; }
+body.view-mobile .controls { gap: .45rem; }
+body.view-mobile .icon-btn { width: 46px; height: 46px; }
+body.view-mobile .icon-btn-primary { width: 58px; height: 58px; }
+body.view-mobile .speed { width: 100%; justify-content: center; margin: .2rem 0 0; }
+body.view-mobile .speed input[type="range"] { flex: 1; max-width: 180px; }
+
+body.view-mobile .input-text {
+  min-height: 5.5rem;
+  font-size: 1.08rem;
+  padding: .75rem .85rem;
+}
+body.view-mobile .toolbar { gap: .4rem; }
+body.view-mobile .toolbar .btn { min-height: 42px; padding: .55rem .8rem; font-size: .86rem; }
+body.view-mobile .toolbar .btn-label { display: inline; }
+body.view-mobile .examples {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: .25rem;
+}
+body.view-mobile .examples .chip { flex: none; min-height: 38px; }
+
+/* Enseñar / Bot Entrenador en móvil */
+body.view-mobile .section { padding-block: 2rem 0; }
+body.view-mobile .section-head { grid-template-columns: 1fr; gap: .55rem; margin-bottom: 1rem; }
+body.view-mobile .section-head .btn,
+body.view-mobile .section-head .lex-io-bar { grid-column: 1; grid-row: auto; }
+body.view-mobile .teacher-profile,
+body.view-mobile .teacher-layout,
+body.view-mobile .studio-fields,
+body.view-mobile .studio-split,
+body.view-mobile .curator-layout,
+body.view-mobile .curator-filters,
+body.view-mobile .field-row,
+body.view-mobile .vlsa-body { grid-template-columns: 1fr; }
+body.view-mobile .teacher-stats { justify-self: start; }
+body.view-mobile .bot-chat { max-height: 250px; min-height: 170px; }
+body.view-mobile .studio-controls .btn,
+body.view-mobile .studio-controls .toggle-pill { min-height: 44px; flex: 1 1 auto; justify-content: center; }
+
+/* Catálogo, Alfabeto, Videos y Diálogo LSA en móvil */
+body.view-mobile .alphabet-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+body.view-mobile .video-grid { grid-template-columns: 1fr; }
+body.view-mobile .vlsa-dialog { width: 100vw; max-width: 100vw; max-height: 96vh; border-radius: 20px 20px 0 0; padding: .9rem; }
+body.view-mobile .vlsa-pip { width: 112px; right: .45rem; bottom: .45rem; }
+body.view-mobile .toast { bottom: calc(5.2rem + env(safe-area-inset-bottom)); }
+body.view-mobile .site-footer { padding-bottom: 1.2rem; }
+body.view-mobile .footer-inner span:last-child { display: none; }
+
+/* Si el usuario prueba la versión móvil desde un ordenador, centrar la barra inferior */
+@media (min-width: 600px) {
+  body.view-mobile .mobile-nav {
+    max-width: 520px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: calc(100% - 1.25rem);
+    border-radius: 18px 18px 0 0;
+    border-inline: 1px solid var(--paper-200);
+  }
+}
+
+/* =========================================================
+   VERSIÓN ORDENADOR (body.view-desktop)
+   ========================================================= */
+body.view-desktop .mobile-nav { display: none; }
+body.view-desktop .site-nav { display: flex; }
+@media (max-width: 760px) {
+  body.view-desktop .header-inner { flex-wrap: wrap; }
+  body.view-desktop .site-nav { overflow-x: auto; max-width: 100%; padding-bottom: .15rem; }
+  body.view-desktop .translator {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-areas: "input stage" "strip strip";
+  }
+  body.view-desktop .studio-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
 
 

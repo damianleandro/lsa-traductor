@@ -3,9 +3,9 @@
  * y el avatar humanoide 3D para construir un traductor propio y personalizado
  * capturando señas reales mediante la cámara del dispositivo.
  */
-import { CameraPoseTracker } from './cameraTracker.js';
+import { CameraPoseTracker, buildDemoSignFrames } from './cameraTracker.js';
 import { HumanoidAvatar } from './avatar.js';
-import { summarizeCaptureQuality } from '../lib/poseRetarget.js';
+import { describePose, summarizeCaptureQuality } from '../lib/poseRetarget.js';
 import { saveCustomSign } from '../data/lexiconStore.js';
 import { buildGitHubContributionUrl } from './curator.js';
 import { escapeHtml } from './views.js';
@@ -49,6 +49,8 @@ export function initTeacherBot({
   btnProposeMy,
   mirrorToggleEl,
   countdownEl,
+  diagnosticsEl,
+  btnTestDemo,
   statsEl,
   getLexicon,
   onLexiconChanged,
@@ -61,6 +63,7 @@ export function initTeacherBot({
   let pendingDuration = 1.8;
   let isCountingDown = false;
   let countdownTimer = null;
+  let demoTimer = null;
 
   // Restaurar perfil del profesor en el formulario
   if (profileFormEl) {
@@ -74,6 +77,38 @@ export function initTeacherBot({
     if (!avatarReady) avatarReady = await avatar.init();
     avatar.resize();
     return avatar;
+  }
+
+  function renderDiagnostics(frame) {
+    if (!diagnosticsEl) return;
+    if (!frame) {
+      diagnosticsEl.innerHTML = '<span class="muted small">Diagnóstico del humanoide: activá la cámara o tocá <strong>Probar humanoide</strong> para ver brazos, codos, muñecas, 5 dedos, cuerpo y rostro en vivo.</span>';
+      return;
+    }
+    const d = describePose(frame);
+    const pill = (label, ok) => `<span class="diag-pill ${ok ? 'is-ok' : ''}">${ok ? '✓' : '·'} ${label}</span>`;
+    const faceLabel = d.face?.label && d.face.label !== 'neutral' ? d.face.label : 'neutral';
+    const rF = d.right.fingers
+      ? d.right.fingers.filter((f) => f.state === 'extendido').length
+      : null;
+    diagnosticsEl.innerHTML = `
+      <div class="diag-pills">
+        ${pill('Manos', d.parts.manos)}
+        ${pill('Brazos', d.parts.brazos)}
+        ${pill('Codos', d.parts.codos)}
+        ${pill('Muñecas', d.parts.munecas)}
+        ${pill('Cuerpo', d.parts.cuerpo)}
+        ${pill('Rostro', d.parts.rostro)}
+      </div>
+      <div class="diag-metrics small">
+        <span>Codo D/I: <strong>${d.right.elbowDeg}° / ${d.left.elbowDeg}°</strong></span>
+        <span>Hombro D: <strong>${d.right.shoulderElevDeg}°</strong></span>
+        <span>Torso giro/incl: <strong>${d.torso.twistDeg}° / ${d.torso.tiltDeg}°</strong></span>
+        <span>Cabeza: <strong>${d.head.nodDeg}°/${d.head.turnDeg}°</strong></span>
+        <span>Rostro: <strong>${escapeHtml(faceLabel)}</strong></span>
+        ${rF != null ? `<span>Dedos ext. (D): <strong>${rF}/5</strong></span>` : ''}
+      </div>
+    `;
   }
 
   function appendMsg(role, html) {
@@ -95,6 +130,7 @@ export function initTeacherBot({
       if (mirrorToggleEl.checked && avatarReady) {
         avatar.previewLiveFrame(frame);
       }
+      renderDiagnostics(frame);
       if (tracker.recording) {
         camStatusEl.textContent = `Grabando seña… ${recordedCount} cuadros capturados (solo esqueleto 3D, sin guardar video).`;
       }
@@ -358,16 +394,42 @@ export function initTeacherBot({
     handleTeacherText(btn.dataset.botCmd);
   });
 
+  async function runDemoVerification() {
+    clearInterval(demoTimer);
+    await ensureAvatar();
+    const frames = buildDemoSignFrames(28);
+    pendingFrames = frames;
+    pendingDuration = 2.2;
+    btnReplay.disabled = false;
+    btnApprove.disabled = !wordInputEl.value.trim();
+    avatar.playPoseFrames(frames, pendingDuration);
+
+    let idx = 0;
+    renderDiagnostics(frames[0]);
+    demoTimer = setInterval(() => {
+      idx += 1;
+      if (idx >= frames.length) {
+        clearInterval(demoTimer);
+        return;
+      }
+      renderDiagnostics(frames[idx]);
+    }, Math.round((pendingDuration * 1000) / frames.length));
+    camStatusEl.textContent = 'Prueba de captura en vivo: verificando brazos, codos, muñecas, 5 dedos, torso y expresión facial.';
+    onToast('Probando el humanoide con captura de verificación');
+  }
+
   btnCamToggle.addEventListener('click', toggleCamera);
   btnRecord.addEventListener('click', startOrStopRecording);
   btnReplay.addEventListener('click', async () => {
     if (!pendingFrames?.length) return;
     await ensureAvatar();
     avatar.playPoseFrames(pendingFrames, pendingDuration);
+    renderDiagnostics(pendingFrames[Math.floor(pendingFrames.length / 2)]);
   });
   btnApprove.addEventListener('click', approveAndSave);
   btnExportMy.addEventListener('click', exportPersonalizedTranslator);
   btnProposeMy.addEventListener('click', proposeTaughtToGitHub);
+  btnTestDemo?.addEventListener('click', runDemoVerification);
 
   // Mensaje inicial del bot
   appendMsg(
@@ -375,6 +437,7 @@ export function initTeacherBot({
     '¡Hola! Soy el <strong>Bot Entrenador LSA</strong>. Mi trabajo es aprender de vos para construir tu propio traductor personalizado.<br>Decime qué palabra o expresión querés enseñarme hoy, o tocá <strong>Sugerir palabra</strong> para empezar.',
   );
   updateStats();
+  renderDiagnostics(null);
 
   // Inicializar el avatar del estudio cuando la sección sea visible
   if (typeof IntersectionObserver !== 'undefined') {

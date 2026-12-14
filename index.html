@@ -2,7 +2,7 @@
 <html lang="es-AR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Dactilo · Traductor en vivo al Alfabeto Manual Argentino (LSA)</title>
     <meta name="description" content="Escribí o dictá cualquier texto y miralo al instante deletreado en el Alfabeto Manual Argentino oficial de la Confederación Argentina de Sordos (CAS, 2022)." />
     <meta name="theme-color" content="#f6f3ec" />
@@ -37,6 +37,11 @@
           <a href="#contexto">LSA en contexto</a>
           <a href="#acerca">Acerca</a>
         </nav>
+        <fieldset id="view-mode-switch" class="segmented view-switch" aria-label="Versión de interfaz">
+          <legend class="sr-only">Versión de interfaz</legend>
+          <input type="radio" name="view-mode" id="view-mobile" value="mobile" /><label for="view-mobile" title="Versión optimizada para celular">Móvil</label>
+          <input type="radio" name="view-mode" id="view-desktop" value="desktop" checked /><label for="view-desktop" title="Versión completa para ordenador">Ordenador</label>
+        </fieldset>
       </div>
     </header>
 
@@ -234,9 +239,11 @@
             </div>
 
             <p id="teach-cam-status" class="small muted" role="status">Activá tu cámara para comenzar a capturar señas reales.</p>
+            <div id="teach-diagnostics" class="diag-box" aria-live="polite"></div>
 
             <div class="studio-controls">
               <button id="btn-cam-toggle" class="btn btn-ghost" type="button">Activar cámara</button>
+              <button id="btn-cam-demo" class="btn btn-ghost" type="button" title="Inyecta una seña de prueba con brazos, codos, muñecas, 5 dedos, torso y rostro">Probar humanoide</button>
               <label class="toggle-pill" for="teach-mirror">
                 <input id="teach-mirror" type="checkbox" checked />
                 <span>Espejo en vivo</span>
@@ -485,6 +492,29 @@
         </aside>
       </div>
     </dialog>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Navegación móvil">
+      <a href="#traductor" class="is-active" data-nav-target="traductor">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="17.5" cy="15.5" r="3.5"/></svg>
+        <span>Traductor</span>
+      </a>
+      <a href="#ensenar" data-nav-target="ensenar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+        <span>Enseñar</span>
+      </a>
+      <a href="#lexico" data-nav-target="lexico">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h6"/></svg>
+        <span>Señas</span>
+      </a>
+      <a href="#contexto" data-nav-target="contexto">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
+        <span>Videos</span>
+      </a>
+      <a href="#alfabeto" data-nav-target="alfabeto">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19L9 5l5 14M6 15h6M16 10h4M18 8v11"/></svg>
+        <span>Alfabeto</span>
+      </a>
+    </nav>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script type="module" src="/src/main.js"></script>

@@ -210,6 +210,7 @@ import {
   interpolatePoseFrames,
   summarizeCaptureQuality,
 } from './poseRetarget.js';
+import { buildPose } from './testing/synthPose.js';
 
 describe('poseRetarget (cámara docente → humanoide 3D)', () => {
   it('normaliza landmarks respecto al centro y ancho de hombros y extrae flexión de dedos', () => {
@@ -220,17 +221,7 @@ describe('poseRetarget (cámara docente → humanoide 3D)', () => {
     poseLm[14] = { x: 0.28, y: 0.72, z: -0.1 }; // codo der
     poseLm[16] = { x: 0.32, y: 0.42, z: -0.2 }; // muñeca der
 
-    const openHand = Array.from({ length: 21 }, (_, i) => ({ x: 0.3, y: 0.5 - i * 0.01, z: 0 }));
-    openHand[0] = { x: 0.3, y: 0.5, z: 0 };
-    openHand[4] = { x: 0.2, y: 0.42, z: 0 };
-    openHand[5] = { x: 0.28, y: 0.42, z: 0 };
-    openHand[8] = { x: 0.28, y: 0.32, z: 0 };
-    openHand[9] = { x: 0.3, y: 0.41, z: 0 };
-    openHand[12] = { x: 0.3, y: 0.3, z: 0 };
-    openHand[13] = { x: 0.32, y: 0.42, z: 0 };
-    openHand[16] = { x: 0.32, y: 0.32, z: 0 };
-    openHand[17] = { x: 0.35, y: 0.43, z: 0 };
-    openHand[20] = { x: 0.35, y: 0.35, z: 0 };
+    const openHand = buildPose({ rHand: { dir: [0, 1, 0], palm: [0, 0, 1], curls: [0.1, 0.05, 0.05, 0.05, 0.05] } }).rightHand;
 
     const curls = extractFingerCurls(openHand);
     expect(curls).toHaveLength(5);

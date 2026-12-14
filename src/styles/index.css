@@ -879,7 +879,9 @@ body.view-desktop .site-nav { display: flex; }
 }
 @media (max-width: 960px) { .yt-train-layout { grid-template-columns: 1fr; } }
 
-.yt-train-col { padding: 1.15rem; display: grid; gap: .8rem; align-content: start; }
+[hidden] { display: none !important; }
+
+.yt-train-col { padding: 1.15rem; display: grid; gap: .8rem; align-content: start; min-width: 0; overflow-wrap: anywhere; }
 .yt-train-url-row { display: flex; gap: .5rem; flex-wrap: wrap; }
 .yt-train-url-row .field-input { flex: 1 1 220px; }
 .yt-train-timing { display: grid; gap: .55rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }

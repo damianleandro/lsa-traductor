@@ -115,6 +115,14 @@ export function buildDemoSignFrames(count = 24) {
   return frames;
 }
 
+/** Presets de recorte normalizado [x, y, w, h] para aislar al intérprete en pantalla/pestaña. */
+export const CROP_PRESETS = {
+  full: { label: 'Todo el video', x: 0, y: 0, w: 1, h: 1 },
+  center: { label: 'Centro', x: 0.2, y: 0.1, w: 0.6, h: 0.85 },
+  rightPip: { label: 'Intérprete derecha (PiP)', x: 0.55, y: 0.25, w: 0.45, h: 0.75 },
+  leftPip: { label: 'Intérprete izquierda (PiP)', x: 0, y: 0.25, w: 0.45, h: 0.75 },
+};
+
 export class CameraPoseTracker {
   constructor(videoEl, canvasEl, { onFrame, onStatus } = {}) {
     this.video = videoEl;
@@ -124,6 +132,10 @@ export class CameraPoseTracker {
     this.onStatus = onStatus ?? (() => {});
 
     this.stream = null;
+    this.sourceMode = null; // 'camera' | 'screen'
+    this.crop = CROP_PRESETS.full;
+    this.cropCanvas = null;
+    this.cropCtx = null;
     this.active = false;
     this.recording = false;
     this.recordedFrames = [];
@@ -135,8 +147,13 @@ export class CameraPoseTracker {
     this.modelsFailed = false;
   }
 
+  setCrop(presetKey) {
+    this.crop = CROP_PRESETS[presetKey] ?? CROP_PRESETS.full;
+  }
+
   async start() {
-    if (this.active) return true;
+    if (this.active && this.sourceMode === 'camera') return true;
+    if (this.active) this.stop();
     if (!navigator.mediaDevices?.getUserMedia) {
       this.onStatus('Tu navegador no permite acceso a la cámara (usá HTTPS o localhost).', true);
       return false;
@@ -147,39 +164,72 @@ export class CameraPoseTracker {
         video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
         audio: false,
       });
-      this.video.srcObject = this.stream;
-      await this.video.play();
-      this.canvas.width = this.video.videoWidth || 640;
-      this.canvas.height = this.video.videoHeight || 480;
-      this.active = true;
-      this.lastSmoothed = null;
-
-      this.onStatus('Cámara activa · cargando detectores de cuerpo, manos y rostro (MediaPipe)…');
-      loadMediaPipeVision()
-        .then((models) => {
-          this.models = models;
-          this.modelsFailed = false;
-          if (this.active) {
-            const faceMsg = models.faceLandmarker ? 'cuerpo, codos, manos y rostro' : 'cuerpo, codos y manos';
-            this.onStatus(`Listo: tracking de ${faceMsg} activo en vivo (100 % local).`);
-          }
-        })
-        .catch(() => {
-          this.modelsFailed = true;
-          if (this.active) this.onStatus('Cámara activa (sin conexión al modelo MediaPipe; podés grabar igual en modo asistido).');
-        });
-
-      this.#loop();
-      return true;
+      return await this.#beginStream('camera');
     } catch (err) {
       this.onStatus(`No se pudo abrir la cámara: ${String(err?.message ?? err)}`, true);
       return false;
     }
   }
 
+  async startScreenCapture() {
+    if (this.active && this.sourceMode === 'screen') return true;
+    if (this.active) this.stop();
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      this.onStatus('Tu navegador no admite captura de pestaña (disponible en Chrome/Edge/Firefox de escritorio). Usá el modo Espejo lento o Importar .pose.json.', true);
+      return false;
+    }
+    try {
+      this.onStatus('Elegí esta pestaña (o la ventana con YouTube) para leer al intérprete en vivo…');
+      this.stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: { ideal: 15, max: 30 } },
+        audio: false,
+      });
+      return await this.#beginStream('screen');
+    } catch (err) {
+      this.onStatus(`Captura de pestaña cancelada: ${String(err?.message ?? err)}`, true);
+      return false;
+    }
+  }
+
+  async #beginStream(mode) {
+    this.sourceMode = mode;
+    this.video.srcObject = this.stream;
+    const track = this.stream.getVideoTracks()[0];
+    if (track) {
+      track.addEventListener('ended', () => {
+        if (this.active) this.stop();
+      }, { once: true });
+    }
+    await this.video.play();
+    this.canvas.width = this.video.videoWidth || 640;
+    this.canvas.height = this.video.videoHeight || 480;
+    this.active = true;
+    this.lastSmoothed = null;
+
+    const srcLabel = mode === 'screen' ? 'Captura de pestaña activa' : 'Cámara activa';
+    this.onStatus(`${srcLabel} · cargando detectores de cuerpo, manos y rostro (MediaPipe)…`);
+    loadMediaPipeVision()
+      .then((models) => {
+        this.models = models;
+        this.modelsFailed = false;
+        if (this.active) {
+          const faceMsg = models.faceLandmarker ? 'cuerpo, codos, manos y rostro' : 'cuerpo, codos y manos';
+          this.onStatus(`Listo: tracking de ${faceMsg} activo en vivo (100 % local, sin guardar video).`);
+        }
+      })
+      .catch(() => {
+        this.modelsFailed = true;
+        if (this.active) this.onStatus(`${srcLabel} (sin conexión al modelo MediaPipe; podés grabar igual en modo asistido).`);
+      });
+
+    this.#loop();
+    return true;
+  }
+
   stop() {
     this.active = false;
     this.recording = false;
+    this.sourceMode = null;
     this.lastSmoothed = null;
     cancelAnimationFrame(this.raf);
     if (this.stream) {
@@ -188,7 +238,7 @@ export class CameraPoseTracker {
     }
     this.video.srcObject = null;
     this.ctx?.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    this.onStatus('Cámara detenida.');
+    this.onStatus('Captura detenida.');
   }
 
   startRecording() {
@@ -207,10 +257,25 @@ export class CameraPoseTracker {
     return { frames: [...this.recordedFrames], duration };
   }
 
-  #drawOverlay(poseLm, handsLm, faceLm) {
+  #drawOverlay(poseLm, handsLm, faceLm, region) {
     const { ctx, canvas } = this;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const rx = region.x * canvas.width;
+    const ry = region.y * canvas.height;
+    const rw = region.w * canvas.width;
+    const rh = region.h * canvas.height;
+    if (region.w < 0.99 || region.h < 0.99) {
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(rx, ry, rw, rh);
+      ctx.setLineDash([]);
+    }
     if (!poseLm?.length) return;
+
+    const px = (pt) => rx + pt.x * rw;
+    const py = (pt) => ry + pt.y * rh;
 
     // Esqueleto: hombros, brazos, codos, muñecas y torso
     ctx.lineWidth = 3;
@@ -220,8 +285,8 @@ export class CameraPoseTracker {
       const pb = poseLm[b];
       if (!pa || !pb || (pa.visibility ?? 1) < 0.35 || (pb.visibility ?? 1) < 0.35) continue;
       ctx.beginPath();
-      ctx.moveTo(pa.x * canvas.width, pa.y * canvas.height);
-      ctx.lineTo(pb.x * canvas.width, pb.y * canvas.height);
+      ctx.moveTo(px(pa), py(pa));
+      ctx.lineTo(px(pb), py(pb));
       ctx.stroke();
     }
 
@@ -231,7 +296,7 @@ export class CameraPoseTracker {
       if (!pt || (pt.visibility ?? 1) < 0.35) continue;
       ctx.fillStyle = idx === 13 || idx === 14 ? '#fb923c' : '#fde047';
       ctx.beginPath();
-      ctx.arc(pt.x * canvas.width, pt.y * canvas.height, idx === 13 || idx === 14 ? 5.5 : 4.2, 0, Math.PI * 2);
+      ctx.arc(px(pt), py(pt), idx === 13 || idx === 14 ? 5.5 : 4.2, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -246,13 +311,13 @@ export class CameraPoseTracker {
           const pb = hand[b];
           if (!pa || !pb) continue;
           ctx.beginPath();
-          ctx.moveTo(pa.x * canvas.width, pa.y * canvas.height);
-          ctx.lineTo(pb.x * canvas.width, pb.y * canvas.height);
+          ctx.moveTo(px(pa), py(pa));
+          ctx.lineTo(px(pb), py(pb));
           ctx.stroke();
         }
         for (const pt of hand) {
           ctx.beginPath();
-          ctx.arc(pt.x * canvas.width, pt.y * canvas.height, 2.5, 0, Math.PI * 2);
+          ctx.arc(px(pt), py(pt), 2.5, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -265,7 +330,7 @@ export class CameraPoseTracker {
         const pt = faceLm[idx];
         if (!pt) continue;
         ctx.beginPath();
-        ctx.arc(pt.x * canvas.width, pt.y * canvas.height, 2.2, 0, Math.PI * 2);
+        ctx.arc(px(pt), py(pt), 2.2, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -283,9 +348,41 @@ export class CameraPoseTracker {
 
     if (!this.models) return;
     try {
-      const poseRes = this.models.poseLandmarker.detectForVideo(this.video, now);
-      const handRes = this.models.handLandmarker.detectForVideo(this.video, now);
-      const faceRes = this.models.faceLandmarker?.detectForVideo(this.video, now);
+      const region = this.sourceMode === 'screen' ? (this.crop ?? CROP_PRESETS.full) : CROP_PRESETS.full;
+      let inputSource = this.video;
+      let srcW = this.video.videoWidth || this.canvas.width || 640;
+      let srcH = this.video.videoHeight || this.canvas.height || 480;
+
+      if (region.w < 0.99 || region.h < 0.99) {
+        const cw = Math.max(160, Math.round(srcW * region.w));
+        const ch = Math.max(160, Math.round(srcH * region.h));
+        if (!this.cropCanvas) {
+          this.cropCanvas = document.createElement('canvas');
+          this.cropCtx = this.cropCanvas.getContext('2d');
+        }
+        if (this.cropCanvas.width !== cw || this.cropCanvas.height !== ch) {
+          this.cropCanvas.width = cw;
+          this.cropCanvas.height = ch;
+        }
+        this.cropCtx.drawImage(
+          this.video,
+          Math.round(srcW * region.x),
+          Math.round(srcH * region.y),
+          cw,
+          ch,
+          0,
+          0,
+          cw,
+          ch,
+        );
+        inputSource = this.cropCanvas;
+        srcW = cw;
+        srcH = ch;
+      }
+
+      const poseRes = this.models.poseLandmarker.detectForVideo(inputSource, now);
+      const handRes = this.models.handLandmarker.detectForVideo(inputSource, now);
+      const faceRes = this.models.faceLandmarker?.detectForVideo(inputSource, now);
 
       const poseLm = poseRes?.landmarks?.[0] ?? null;
       const hands = handRes?.landmarks ?? [];
@@ -294,9 +391,9 @@ export class CameraPoseTracker {
       const faceBlendshapes = faceRes?.faceBlendshapes?.[0] ?? null;
 
       const { right: rightHand, left: leftHand } = assignHands(hands, handedness, poseLm);
-      this.#drawOverlay(poseLm, hands, faceLm);
+      this.#drawOverlay(poseLm, hands, faceLm, region);
 
-      const aspect = this.canvas.width > 0 ? this.canvas.height / this.canvas.width : 1;
+      const aspect = srcW > 0 ? srcH / srcW : 1;
       const rawFrame = normalizeLandmarks(poseLm, rightHand, leftHand, {
         aspect,
         faceLm,

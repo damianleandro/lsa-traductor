@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dactilo-v7';
+const CACHE_NAME = 'dactilo-v8';
 const APP_SHELL = [
   './',
   './index.html',

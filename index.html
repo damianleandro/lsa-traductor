@@ -32,6 +32,7 @@
         <nav class="site-nav" aria-label="Secciones">
           <a href="#traductor">Traductor</a>
           <a href="#ensenar">Enseñar (Bot)</a>
+          <a href="#entrenar-youtube">Entrenar YT</a>
           <a href="#lexico">Base de señas</a>
           <a href="#alfabeto">Alfabeto</a>
           <a href="#contexto">LSA en contexto</a>
@@ -251,6 +252,128 @@
               <button id="btn-cam-record" class="btn btn-primary" type="button" disabled>Grabar seña (3 s)</button>
               <button id="btn-cam-replay" class="btn btn-ghost" type="button" disabled>Repetir en humanoide</button>
               <button id="btn-cam-approve" class="btn btn-success" type="button" disabled>✓ Aprobar y guardar</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== ENTRENAR CON YOUTUBE ===================== -->
+      <section id="entrenar-youtube" class="container section" aria-labelledby="entrenar-yt-titulo">
+        <div class="section-head">
+          <h2 id="entrenar-yt-titulo">Entrenar al humanoide con YouTube</h2>
+          <p class="muted">Elegí una seña con video de YouTube (o pegá cualquier enlace con intérprete de LSA) y entrená al <strong>humanoide 3D</strong> mediante <strong>captura de pestaña en vivo</strong>, <strong>espejo lento con tu cámara</strong> o <strong>importando un <code>.pose.json</code></strong>. Todo se procesa localmente sin descargar ni guardar videos.</p>
+          <div class="lex-io-bar">
+            <button id="yt-train-next" class="btn btn-primary" type="button">Siguiente sin entrenar</button>
+            <button id="yt-train-propose" class="btn btn-ghost" type="button">Proponer en GitHub</button>
+          </div>
+        </div>
+
+        <div class="panel yt-train-bar">
+          <label class="field yt-train-catalog-field">
+            <span>Seña del catálogo con YouTube</span>
+            <select id="yt-train-catalog" class="field-input"></select>
+          </label>
+          <p id="yt-train-stats" class="small muted teacher-stats"></p>
+        </div>
+
+        <div class="yt-train-layout">
+          <!-- Columna izquierda: Fuente YouTube + recorte de tramo -->
+          <div class="panel yt-train-col">
+            <h3>1. Video de YouTube y tramo de la seña</h3>
+            <div class="studio-fields">
+              <label class="field">
+                <span>Palabra o expresión</span>
+                <input id="yt-train-word" class="field-input" placeholder="ej: buenos días, buen día" />
+              </label>
+              <label class="field">
+                <span>Canal / Fuente</span>
+                <input id="yt-train-channel" class="field-input" placeholder="ej: CNSordos Argentina" />
+              </label>
+            </div>
+            <div class="yt-train-url-row">
+              <input id="yt-train-url" class="field-input" type="url" placeholder="Pegá una URL o ID de YouTube…" aria-label="URL o ID de YouTube" />
+              <button id="yt-train-load" class="btn btn-primary btn-sm" type="button">Cargar tramo en bucle</button>
+            </div>
+            <div class="yt-train-timing">
+              <label class="field">
+                <span>Inicio (s)</span>
+                <input id="yt-train-start" class="field-input" type="number" step="0.1" min="0" value="0" />
+              </label>
+              <label class="field">
+                <span>Fin (s)</span>
+                <input id="yt-train-end" class="field-input" type="number" step="0.1" min="0.5" value="2.5" />
+              </label>
+              <label class="field">
+                <span>Velocidad</span>
+                <select id="yt-train-speed" class="field-input">
+                  <option value="0.5">0,5× (muy lento)</option>
+                  <option value="0.75" selected>0,75× (lento)</option>
+                  <option value="1">1× (normal)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="yt-train-player" id="yt-train-player" aria-label="Reproductor embebido oficial de YouTube">
+              <p class="small muted">Elegí una seña del catálogo o pegá una URL de YouTube y tocá «Cargar tramo en bucle».</p>
+            </div>
+          </div>
+
+          <!-- Columna derecha: 3 modos de entrenamiento + Humanoide 3D -->
+          <div class="panel yt-train-col">
+            <h3>2. Extraer poses 3D y entrenar al humanoide</h3>
+
+            <fieldset class="segmented yt-train-modes" aria-label="Modo de entrenamiento desde YouTube">
+              <legend class="sr-only">Modo de entrenamiento desde YouTube</legend>
+              <input type="radio" name="yt-train-mode" id="ytm-screen" value="screen" checked /><label for="ytm-screen">Capturar pestaña</label>
+              <input type="radio" name="yt-train-mode" id="ytm-mirror" value="mirror" /><label for="ytm-mirror">Espejo lento (cámara)</label>
+              <input type="radio" name="yt-train-mode" id="ytm-import" value="import" /><label for="ytm-import">Importar .pose.json</label>
+            </fieldset>
+
+            <!-- Encuadre solo en modo Capturar pestaña -->
+            <div id="yt-mode-crop-row" class="yt-train-crop-row">
+              <label class="field">
+                <span>Encuadre del intérprete (para recuadros PiP)</span>
+                <select id="yt-train-crop" class="field-input"></select>
+              </label>
+            </div>
+
+            <!-- Panel para Importar .pose.json -->
+            <div id="yt-mode-import" class="yt-train-import" hidden>
+              <p class="small muted">Cargá una secuencia <code>.pose.json</code> generada offline con <code>scripts/extract_poses.py</code> (o desde datasets abiertos como LSA64/LSA-T) para revisarla y guardarla en el Humanoide 3D.</p>
+              <div class="studio-controls">
+                <label class="btn btn-primary" for="yt-train-file">Cargar .pose.json<input id="yt-train-file" type="file" accept="application/json,.json" hidden /></label>
+                <button id="yt-train-sample" class="btn btn-ghost" type="button">Cargar muestra de prueba</button>
+              </div>
+              <div class="yt-cmd-box">
+                <code id="yt-train-cmd" class="small"></code>
+                <button id="yt-train-copy-cmd" class="btn btn-ghost btn-sm" type="button">Copiar comando</button>
+              </div>
+            </div>
+
+            <div class="studio-split yt-train-split" id="yt-train-split">
+              <div class="studio-cam-box" id="yt-train-cam-box">
+                <video id="yt-train-video" class="studio-video yt-unmirrored" playsinline muted></video>
+                <canvas id="yt-train-canvas" class="studio-canvas yt-unmirrored"></canvas>
+                <span class="studio-box-label">Tracking MediaPipe (local)</span>
+              </div>
+              <div class="studio-avatar-box">
+                <div id="yt-train-avatar" class="studio-avatar"></div>
+                <span class="studio-box-label">Humanoide 3D (Beta)</span>
+              </div>
+            </div>
+
+            <div id="yt-mode-live-controls" class="studio-controls">
+              <button id="yt-train-start-cap" class="btn btn-ghost" type="button">Capturar pestaña de YouTube</button>
+              <button id="yt-train-record" class="btn btn-primary" type="button" disabled>Grabar tramo en 3D</button>
+              <button id="yt-train-stop-cap" class="btn btn-ghost" type="button" disabled>Detener</button>
+            </div>
+
+            <p id="yt-train-status" class="small muted" role="status"></p>
+            <div id="yt-train-diagnostics" class="diag-box" aria-live="polite"></div>
+
+            <div class="studio-controls">
+              <button id="yt-train-replay" class="btn btn-ghost" type="button" disabled>Repetir en humanoide</button>
+              <button id="yt-train-save" class="btn btn-success" type="button" disabled>✓ Guardar en base de señas</button>
             </div>
           </div>
         </div>
@@ -502,17 +625,17 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
         <span>Enseñar</span>
       </a>
+      <a href="#entrenar-youtube" data-nav-target="entrenar-youtube">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>
+        <span>YouTube</span>
+      </a>
       <a href="#lexico" data-nav-target="lexico">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h6"/></svg>
         <span>Señas</span>
       </a>
       <a href="#contexto" data-nav-target="contexto">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>
-        <span>Videos</span>
-      </a>
-      <a href="#alfabeto" data-nav-target="alfabeto">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19L9 5l5 14M6 15h6M16 10h4M18 8v11"/></svg>
-        <span>Alfabeto</span>
+        <span>Videos</span>
       </a>
     </nav>
 

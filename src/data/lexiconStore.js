@@ -134,7 +134,7 @@ export function validateEntry(raw) {
   const id = String(raw?.id ?? '')
     .trim() || `${gloss.toLowerCase().replace(/[^a-z0-9ñ-]+/g, '-')}-${Date.now().toString(36)}`;
 
-  const videoId = parseYouTubeId(raw?.youtube?.videoId ?? raw?.videoId ?? '');
+  const videoId = parseYouTubeId(raw?.youtube?.videoId ?? raw?.videoId ?? raw?.videoUrl ?? '');
   const start = Number(raw?.youtube?.start ?? raw?.start ?? 0);
   const end = Number(raw?.youtube?.end ?? raw?.end ?? 0);
 

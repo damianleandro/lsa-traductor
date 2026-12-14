@@ -400,3 +400,41 @@ describe('Rig Three.js real (buildHumanoidRig + applyPoseToRig)', () => {
   });
 });
 
+import { parsePoseJsonPayload } from '../components/youtubeTrainer.js';
+import { CROP_PRESETS, buildDemoSignFrames } from '../components/cameraTracker.js';
+
+describe('Entrenar con YouTube (parsePoseJsonPayload y presets de recorte)', () => {
+  it('parsea .pose.json en formato lsa-pose-v1, array directo o entrada de catálogo', () => {
+    const sample = buildDemoSignFrames(10);
+    const fromPipeline = parsePoseJsonPayload(JSON.stringify({
+      schema: 'lsa-pose-v1',
+      gloss: 'GRACIAS',
+      duration: 1.6,
+      frames: sample,
+    }));
+    expect(fromPipeline.frames).toHaveLength(10);
+    expect(fromPipeline.gloss).toBe('GRACIAS');
+    expect(fromPipeline.duration).toBe(1.6);
+
+    const fromArray = parsePoseJsonPayload(sample);
+    expect(fromArray.frames).toHaveLength(10);
+
+    const fromEntry = parsePoseJsonPayload({
+      gloss: 'HOLA',
+      phrases: ['hola'],
+      youtube: { videoId: 'dQw4w9WgXcQ', start: 1, end: 3 },
+      avatar: { poseFrames: sample, duration: 2 },
+    });
+    expect(fromEntry.frames).toHaveLength(10);
+    expect(fromEntry.youtube.videoId).toBe('dQw4w9WgXcQ');
+  });
+
+  it('rechaza archivos JSON sin cuadros de pose válidos y expone presets de recorte PiP', () => {
+    expect(() => parsePoseJsonPayload({ frames: [] })).toThrow();
+    expect(CROP_PRESETS.rightPip.w).toBeLessThan(1);
+    expect(CROP_PRESETS.leftPip.x).toBe(0);
+    expect(CROP_PRESETS.full).toMatchObject({ x: 0, y: 0, w: 1, h: 1 });
+  });
+});
+
+

@@ -860,6 +860,101 @@ body.view-desktop .site-nav { display: flex; }
   body.view-desktop .studio-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+/* ---------- Entrenar con YouTube ---------- */
+.yt-train-bar {
+  padding: .9rem 1.15rem;
+  margin-bottom: 1.1rem;
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+}
+@media (max-width: 780px) { .yt-train-bar { grid-template-columns: 1fr; } }
+
+.yt-train-layout {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: start;
+}
+@media (max-width: 960px) { .yt-train-layout { grid-template-columns: 1fr; } }
+
+.yt-train-col { padding: 1.15rem; display: grid; gap: .8rem; align-content: start; }
+.yt-train-url-row { display: flex; gap: .5rem; flex-wrap: wrap; }
+.yt-train-url-row .field-input { flex: 1 1 220px; }
+.yt-train-timing { display: grid; gap: .55rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 520px) { .yt-train-timing { grid-template-columns: 1fr 1fr; } }
+
+.yt-train-player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  background: #0f172a;
+  color: #cbd5e1;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 1rem;
+  border: 1px solid var(--paper-200);
+}
+.yt-train-player .yt-slot,
+.yt-train-player iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.yt-train-modes {
+  margin: 0;
+  width: 100%;
+  justify-content: space-between;
+  overflow-x: auto;
+}
+.yt-train-modes label { flex: 1 1 auto; text-align: center; white-space: nowrap; }
+
+.yt-unmirrored { transform: none; }
+.yt-unmirrored.is-mirrored { transform: scaleX(-1); }
+
+.yt-train-split.is-single { grid-template-columns: 1fr; }
+.yt-train-split.is-single .studio-avatar-box { max-width: 340px; margin-inline: auto; width: 100%; }
+
+.yt-train-import {
+  display: grid;
+  gap: .65rem;
+  padding: .75rem;
+  border-radius: var(--radius-m);
+  background: var(--paper-50);
+  border: 1px dashed var(--paper-200);
+}
+.yt-cmd-box {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+  padding: .55rem .7rem;
+  border-radius: var(--radius-s);
+  background: #fff;
+  border: 1px solid var(--paper-200);
+}
+.yt-cmd-box code {
+  flex: 1 1 200px;
+  overflow-x: auto;
+  white-space: nowrap;
+  font-size: .78rem;
+  color: var(--ink-700);
+}
+
+body.view-mobile .yt-train-bar,
+body.view-mobile .yt-train-layout { grid-template-columns: 1fr; }
+body.view-mobile .yt-train-timing { grid-template-columns: 1fr 1fr; }
+body.view-mobile .yt-train-modes label { padding: .48rem .55rem; font-size: .78rem; }
+
+
 
 
 

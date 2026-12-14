@@ -9,6 +9,7 @@ import { HumanoidAvatar } from './components/avatar.js';
 import { initCurator } from './components/curator.js';
 import { VideoLsaPlayer } from './components/videoLsaPlayer.js';
 import { initTeacherBot } from './components/teacherBot.js';
+import { initYouTubeTrainer } from './components/youtubeTrainer.js';
 import { renderStrip, renderAlphabet, renderVideos, fillDialog, signTags, escapeHtml } from './components/views.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -471,6 +472,54 @@ const teacherBot = initTeacherBot({
   onLexiconChanged: async () => {
     state.lexicon = await loadLexicon();
     curator.refresh();
+    ytTrainer.refresh();
+    update({ follow: false });
+  },
+  onToast: toast,
+});
+
+const ytTrainer = initYouTubeTrainer({
+  rootEl: $('#entrenar-youtube'),
+  catalogSelectEl: $('#yt-train-catalog'),
+  btnNextUntrained: $('#yt-train-next'),
+  urlInputEl: $('#yt-train-url'),
+  wordInputEl: $('#yt-train-word'),
+  startInputEl: $('#yt-train-start'),
+  endInputEl: $('#yt-train-end'),
+  channelInputEl: $('#yt-train-channel'),
+  speedSelectEl: $('#yt-train-speed'),
+  btnLoadYt: $('#yt-train-load'),
+  ytMountEl: $('#yt-train-player'),
+  modeRadios: document.querySelectorAll('input[name="yt-train-mode"]'),
+  modePanels: {
+    cropRow: $('#yt-mode-crop-row'),
+    camBox: $('#yt-train-cam-box'),
+    liveControls: $('#yt-mode-live-controls'),
+    importPanel: $('#yt-mode-import'),
+    splitEl: $('#yt-train-split'),
+  },
+  cropSelectEl: $('#yt-train-crop'),
+  videoEl: $('#yt-train-video'),
+  canvasEl: $('#yt-train-canvas'),
+  captureStatusEl: $('#yt-train-status'),
+  btnStartCapture: $('#yt-train-start-cap'),
+  btnRecord: $('#yt-train-record'),
+  btnStopCapture: $('#yt-train-stop-cap'),
+  fileInputEl: $('#yt-train-file'),
+  btnLoadSamplePose: $('#yt-train-sample'),
+  btnCopyCmd: $('#yt-train-copy-cmd'),
+  cmdPreviewEl: $('#yt-train-cmd'),
+  avatarMountEl: $('#yt-train-avatar'),
+  diagnosticsEl: $('#yt-train-diagnostics'),
+  btnReplay: $('#yt-train-replay'),
+  btnSave: $('#yt-train-save'),
+  btnPropose: $('#yt-train-propose'),
+  statsEl: $('#yt-train-stats'),
+  getLexicon: () => state.lexicon,
+  onLexiconChanged: async () => {
+    state.lexicon = await loadLexicon();
+    curator.refresh();
+    teacherBot.refresh();
     update({ follow: false });
   },
   onToast: toast,
@@ -555,6 +604,7 @@ loadLexicon().then((lex) => {
   state.lexicon = lex;
   curator.refresh();
   teacherBot.refresh();
+  ytTrainer.refresh();
   update({ follow: false });
   if (state.seq.length) player.goTo(0);
 });
